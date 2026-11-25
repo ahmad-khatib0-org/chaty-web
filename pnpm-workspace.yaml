@@ -3,7 +3,7 @@ packages:
   - packages/chaty-app
   - packages/chaty-client
 
-onlyBuiltDependencies:
-  - protobufjs
-  - sharp
-  - unrs-resolver
+allowBuilds:
+  protobufjs: true
+  sharp: true
+  unrs-resolver: true

@@ -1,5 +1,5 @@
+import MessagesSearch from '@/components/common/messaging/messages-search'
 import { ObjString } from '@/types/shared'
-import MessagesSearch from '../common/messages-search'
 import { useGroupsStore } from '@/state'
 
 type Props = {
@@ -7,7 +7,7 @@ type Props = {
 }
 
 function GroupsSidebar({ tr }: Props) {
-  const msg = useGroupsStore((state) => state.msg)
+  const msg = useGroupsStore((state) => state.channel)
 
   if (!msg)
     return (

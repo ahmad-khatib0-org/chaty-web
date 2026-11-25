@@ -47,7 +47,7 @@ export class File {
     this.contentType = this.#file.contentType
     this.size = Number(this.#file.size)
     this.metadata = this.#file.metadata
-    this.isSpoiler = this.#file.isSpoiler
+    this.isSpoiler = this.#file.isSpoiler ?? false
   }
 
   /**
