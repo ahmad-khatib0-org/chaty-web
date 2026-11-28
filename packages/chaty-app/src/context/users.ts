@@ -1,6 +1,7 @@
+import { useMemo } from 'react'
+
 import { ServerMember, User } from 'chaty-client/models'
 import { useClient } from './client'
-import { useEffect, useState } from 'react'
 
 interface UserInformation {
   /**
@@ -53,11 +54,13 @@ export function userInformation(user?: User, member?: ServerMember): UserInforma
  */
 export function useUsers(ids: string[], filterNull?: boolean) {
   const client = useClient()
-  const [users, setUsers] = useState<(UserInformation | undefined)[]>([])
   const serverId = 'some-server-id' // TODO: get server id from URI
 
-  useEffect(() => {
-    if (!client) return
+  // Stable dependency to prevent the array reference issue
+  const idsString = ids.join(',')
+
+  return useMemo(() => {
+    if (!client) return []
 
     const list = ids.map((id) => {
       const user = client.users.get(id)
@@ -70,10 +73,8 @@ export function useUsers(ids: string[], filterNull?: boolean) {
       return undefined
     })
 
-    setUsers(filterNull ? list.filter((x) => x) : list)
-  }, [client, ids])
-
-  return users
+    return filterNull ? list.filter((x) => x) : list
+  }, [client, idsString, filterNull]) // Depend on stringified ids
 }
 
 export function useUser(id: string) {

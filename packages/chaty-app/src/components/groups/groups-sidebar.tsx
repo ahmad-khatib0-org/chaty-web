@@ -6,7 +6,7 @@ type Props = {
   tr: ObjString
 }
 
-function GroupsSidebar({ tr }: Props) {
+export function GroupsSidebar({ tr }: Props) {
   const msg = useGroupsStore((state) => state.channel)
 
   if (!msg)
@@ -28,4 +28,3 @@ function GroupsSidebar({ tr }: Props) {
   )
 }
 
-export default GroupsSidebar

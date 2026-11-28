@@ -27,7 +27,6 @@ export async function GET(_req: NextRequest) {
     await system()
 
     if (!accessToken || !refreshToken || !idToken) {
-      console.log('there is no accessToken or no refreshToken or no idToken')
       return Response.json({ message: tr(lang, 'error.unauthenticated') }, { status: 401 })
     }
 

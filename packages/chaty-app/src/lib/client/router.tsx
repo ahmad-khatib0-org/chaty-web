@@ -1,4 +1,5 @@
-const RE_CHANNEL = /\/(channel|groups|saved-messages|direct)\/([A-Z0-9]{26})/
+import { usePathname, useSearchParams } from 'next/navigation'
+const RE_CHANNEL = /\/(channel|groups|saved-messages|direct)(?:\/|\?id=)([A-Z0-9]{26})/
 const RE_SERVER = /\/server\/([A-Z0-9]{26})/
 const RE_BOT_ID = /\/bot\/([A-Z0-9]{26})/
 
@@ -89,7 +90,7 @@ export function paramsFromPathname(pathname: string): GlobalParams {
   // Check for channel ID
   const channel = pathname.match(RE_CHANNEL)
   if (channel) {
-    params.channelId = channel[1]
+    params.channelId = channel[2]
   }
 
   // Check for message ID
@@ -111,5 +112,9 @@ export function paramsFromPathname(pathname: string): GlobalParams {
  * Try to resolve route parameters regardless of the current position within component tree
  */
 export function useSmartParams(): GlobalParams {
-  return paramsFromPathname(location.pathname)
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  const fullPath = searchParams.toString() ? `${pathname}?${searchParams.toString()}` : pathname
+  return paramsFromPathname(fullPath)
 }

@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { Loader } from '@mantine/core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 import { StateProvider, useAppStore } from '@/state'
 import { trackClient } from '@/lib/client'
@@ -17,6 +18,9 @@ type Props = {
 }
 
 function ClientWrapper({ clientInfo, children }: Props) {
+  // Ensure the QueryClient is only created once per app
+  const [queryClient] = useState(() => new QueryClient())
+
   const { setClientEssentialInfo, setClientInfo, setClientConnState } = useAppStore()
   const [loading, setLoading] = useState(false)
   const client = useClient()
@@ -51,7 +55,7 @@ function ClientWrapper({ clientInfo, children }: Props) {
 
   if (loading) return <Loader />
 
-  return <StateProvider>{children}</StateProvider>
+  return <StateProvider><QueryClientProvider client={queryClient}>{children}</QueryClientProvider></StateProvider>
 }
 
 export default ClientWrapper

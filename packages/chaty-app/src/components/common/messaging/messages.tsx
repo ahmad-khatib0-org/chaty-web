@@ -469,7 +469,7 @@ function Messages({
      * Scroll to the nearest message (to the id) in history
      */
     const scrollToNearestMessage = () => {
-      const index = messagesWithTail().findIndex((entry) => entry.t === 0 && entry.message.id === messageId)
+      const index = messagesWithTail.findIndex((entry) => entry.t === 0 && entry.message.id === messageId)
       listRef.current?.children[index + (atStart ? 1 : 0)].scrollIntoView({
         behavior: 'smooth',
         block: 'center',
@@ -512,117 +512,115 @@ function Messages({
 
   }
 
-  function messagesWithTail(): ListEntry[] {
-    return useMemo(() => {
-      const messagesWithTail: ListEntry[] = []
-      const lastReadIdValue = lastReadId ?? '0'
+  const messagesWithTail = useMemo(() => {
+    const messagesWithTail: ListEntry[] = []
+    const lastReadIdValue = lastReadId ?? '0'
 
-      let blockedMessages = 0
-      let insertedUnreadDiveder = false
+    let blockedMessages = 0
+    let insertedUnreadDiveder = false
 
-      const createBlockedMessageCount = () => {
-        if (blockedMessages) {
-          messagesWithTail.push({ t: 2, count: blockedMessages })
-          blockedMessages = 0
+    const createBlockedMessageCount = () => {
+      if (blockedMessages) {
+        messagesWithTail.push({ t: 2, count: blockedMessages })
+        blockedMessages = 0
+      }
+    }
+
+    const arr = messages
+    arr.forEach((msg, idx) => {
+      const next = arr[idx + 1]
+      let tail = true
+
+      // If there is a next message, compare it to the current message
+      let date = null
+      if (next) {
+        const adate = new Date(Number(msg.createdAt)),
+          bdate = new Date(Number(next.createdAt)),
+          atime = +adate,
+          btime = +bdate
+
+        if (
+          adate.getFullYear() !== bdate.getFullYear() ||
+          adate.getMonth() !== bdate.getMonth() ||
+          adate.getDate() !== bdate.getDate()
+        ) {
+          date = adate
         }
+
+        // Compare time and properties of messages
+        if (
+          // split up different authors
+          msg.authorId !== next.authorId ||
+          // split up chains which are too far apart
+          Math.abs(btime - atime) >= 420000 ||
+          // treat masquerade as a change in author
+          !deepEqual(msg.masquerade, next.masquerade) ||
+          // ensure all system messages render independently
+          msg.system ||
+          next.system ||
+          // replies present on current message
+          msg.replyIds.length ||
+          // next message in history has already been read
+          // so there will be a message divider present
+          // -1 = next.id is older than lastReadId (already read)
+          // 1 = next.id is newer than lastReadId (unread)
+          // 0 = same ID
+          // !insertedUnreadDivider Ensures we only insert one unread divider (not multiple)
+          // Example :
+          // Message 5 (unread, newer than lastReadId)
+          // Message 4 (unread)
+          // --- UNREAD DIVIDER ---  <-- Inserted here
+          // Message 3 (read, equals lastReadId or older)
+          // Message 2 (read)
+          // Message 1 (read)
+          (next.id.localeCompare(lastReadIdValue) === -1 && !insertedUnreadDiveder)
+        ) {
+          tail = false
+        }
+      } else {
+        tail = true
       }
 
-      const arr = messages
-      arr.forEach((msg, idx) => {
-        const next = arr[idx + 1]
-        let tail = true
-
-        // If there is a next message, compare it to the current message
-        let date = null
-        if (next) {
-          const adate = new Date(Number(msg.createdAt)),
-            bdate = new Date(Number(next.createdAt)),
-            atime = +adate,
-            btime = +bdate
-
-          if (
-            adate.getFullYear() !== bdate.getFullYear() ||
-            adate.getMonth() !== bdate.getMonth() ||
-            adate.getDate() !== bdate.getDate()
-          ) {
-            date = adate
-          }
-
-          // Compare time and properties of messages
-          if (
-            // split up different authors
-            msg.authorId !== next.authorId ||
-            // split up chains which are too far apart
-            Math.abs(btime - atime) >= 420000 ||
-            // treat masquerade as a change in author
-            !deepEqual(msg.masquerade, next.masquerade) ||
-            // ensure all system messages render independently
-            msg.system ||
-            next.system ||
-            // replies present on current message
-            msg.replyIds.length ||
-            // next message in history has already been read
-            // so there will be a message divider present
-            // -1 = next.id is older than lastReadId (already read)
-            // 1 = next.id is newer than lastReadId (unread)
-            // 0 = same ID
-            // !insertedUnreadDivider Ensures we only insert one unread divider (not multiple)
-            // Example :
-            // Message 5 (unread, newer than lastReadId)
-            // Message 4 (unread)
-            // --- UNREAD DIVIDER ---  <-- Inserted here
-            // Message 3 (read, equals lastReadId or older)
-            // Message 2 (read)
-            // Message 1 (read)
-            (next.id.localeCompare(lastReadIdValue) === -1 && !insertedUnreadDiveder)
-          ) {
-            tail = false
-          }
-        } else {
-          tail = true
-        }
-
-        // Try to add the unread divider
-        if (!insertedUnreadDiveder && msg.id.localeCompare(lastReadIdValue) === -1) {
-          insertedUnreadDiveder = true
-          messagesWithTail.push(objectCache.get(true) ?? { t: 1, unread: true })
-        }
-
-        if (msg.author?.relationship === 'Blocked') {
-          blockedMessages++
-        } else {
-          createBlockedMessageCount()
-          messagesWithTail.push(objectCache.get(`${msg.id}:${tail}`) ?? { t: 0, message: msg, tail })
-        }
-
-        // Add date to list, retrieve if it exists in the cache
-        if (date) {
-          // TODO: format the date
-          messagesWithTail.push(objectCache.get(date) ?? { t: 1, date: date.toLocaleString() })
-        }
-      })
-
-      // Push remainder of blocked messages
-      createBlockedMessageCount()
-
-      // Strip unread divider if it is the first item
-      // (hence would show alone at the bottom of messages)
-      if (messagesWithTail[0]?.t === 1) messagesWithTail.shift()
-
-      objectCache.clear()
-
-      // Populate cache with current objects
-      for (const object of messagesWithTail) {
-        if (object.t === 0) {
-          objectCache.set(`${object.message.id}:${object.tail}`, object)
-        } else if (object.t === 1) {
-          objectCache.set(object.unread ?? object.date, object)
-        }
+      // Try to add the unread divider
+      if (!insertedUnreadDiveder && msg.id.localeCompare(lastReadIdValue) === -1) {
+        insertedUnreadDiveder = true
+        messagesWithTail.push(objectCache.get(true) ?? { t: 1, unread: true })
       }
 
-      return [...messagesWithTail].reverse()
-    }, [messages, lastReadId])
-  }
+      if (msg.author?.relationship === 'Blocked') {
+        blockedMessages++
+      } else {
+        createBlockedMessageCount()
+        messagesWithTail.push(objectCache.get(`${msg.id}:${tail}`) ?? { t: 0, message: msg, tail })
+      }
+
+      // Add date to list, retrieve if it exists in the cache
+      if (date) {
+        // TODO: format the date
+        messagesWithTail.push(objectCache.get(date) ?? { t: 1, date: date.toLocaleString() })
+      }
+    })
+
+    // Push remainder of blocked messages
+    createBlockedMessageCount()
+
+    // Strip unread divider if it is the first item
+    // (hence would show alone at the bottom of messages)
+    if (messagesWithTail[0]?.t === 1) messagesWithTail.shift()
+
+    objectCache.clear()
+
+    // Populate cache with current objects
+    for (const object of messagesWithTail) {
+      if (object.t === 0) {
+        objectCache.set(`${object.message.id}:${object.tail}`, object)
+      } else if (object.t === 1) {
+        objectCache.set(object.unread ?? object.date, object)
+      }
+    }
+
+    return [...messagesWithTail].reverse()
+  }, [messages, lastReadId])
 
   /**
    * Jump to the bottom of the chat
@@ -654,7 +652,7 @@ function Messages({
    * @returns Whether to trail pending message
    */
   function pendingMessageIsTrailing() {
-    const messages = messagesWithTail()
+    const messages = messagesWithTail
     const lastMessage = messages[messages.length - 1]
 
     return lastMessage &&
@@ -756,7 +754,7 @@ function Messages({
               startOfConversation={tr.startOfConversation}
             />
           )}
-          {messagesWithTail().map((msg) => (
+          {messagesWithTail.map((msg) => (
             <Entry {...msg} />
           ))}
           {atEnd && (

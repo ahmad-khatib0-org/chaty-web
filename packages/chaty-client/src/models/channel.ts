@@ -153,7 +153,7 @@ export class Channel {
    * User ids of people currently typing in channel
    */
   get typingIds(): Set<string> {
-    return this.channel.typingIds
+    return this.channel.typingIds ?? new Set()
   }
 
   /**

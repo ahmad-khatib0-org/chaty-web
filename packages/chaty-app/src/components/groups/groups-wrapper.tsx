@@ -1,10 +1,8 @@
 'use client'
 
 import { ObjString } from '@/types/shared'
-import GroupsList from '@/components/groups/groups-list'
-import GroupsMessages from '@/components/groups/groups-messages'
-import GroupsSidebar from '@/components/groups/groups-sidebar'
-import GroupsTopBar from './groups-top-bar'
+import { GroupsList, GroupsSidebar, GroupsTopBar } from '@/components/groups'
+import { ChannelWrapper } from '../common/channels'
 
 type Props = {
   tr: ObjString
@@ -16,7 +14,7 @@ function GroupsWrapper({ tr }: Props) {
       <GroupsList tr={tr} />
       <div className='flex flex-col'>
         <GroupsTopBar tr={tr} />
-        <GroupsMessages tr={tr} />
+        <ChannelWrapper tr={tr} />
       </div>
       <GroupsSidebar tr={tr} />
     </div>

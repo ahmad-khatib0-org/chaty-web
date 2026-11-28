@@ -17,7 +17,7 @@ type Props = {
 
 const FETCH_LIMIT = 10
 
-function GroupsList({ tr }: Props) {
+export function GroupsList({ tr }: Props) {
   const info = useAppStore((state) => state.clientInfo)
 
   const [groups, setGroups] = useState<GroupsListItemType[]>([])
@@ -148,4 +148,3 @@ function GroupsList({ tr }: Props) {
   )
 }
 
-export default GroupsList
