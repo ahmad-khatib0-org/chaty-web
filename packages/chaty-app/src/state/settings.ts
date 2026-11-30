@@ -83,6 +83,8 @@ const EXPECTED_TYPES: { [K in keyof SettingsDefinition]: ValueType<K> } = {
  */
 export type TypeSettings = Partial<SettingsDefinition>
 
+export type TypeSettingsValue = <T extends keyof TypeSettings>(key: T) => TypeSettings[T] | undefined
+
 /**
  * Default values for settings, if applicable.
  */

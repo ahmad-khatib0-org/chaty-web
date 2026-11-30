@@ -1,16 +1,28 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { defaultKeymap, history } from '@codemirror/commands'
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
 import { Compartment, EditorState } from '@codemirror/state'
 import { EditorView, keymap, placeholder } from '@codemirror/view'
+import type { Completion } from '@codemirror/autocomplete'
 
+import { User } from 'chaty-client/models'
+import emojiMapping from '../../../data/emoji-mapping.json'
+import { unicodeEmojiUrl } from '@/components/markdown/emoji'
 import { AutoCompleteSearchSpace } from '@/components/common'
-import { isInFencedCodeBlock } from './code-mirror-common'
-import { smartLineWrapping } from './code-mirror-line-wrap'
-import { codeMirrorAutoComplete } from './code-mirror-auto-complete'
-import { codeMirrorWidgets } from './code-mirror-widgets'
-import { markPlugins } from './code-mirror-marks'
-import { markdownTheme } from './code-mirror-theme'
+import { markPlugins, markdownTheme, codeMirrorWidgets, codeMirrorAutoComplete, smartLineWrapping, isInFencedCodeBlock } from '.'
+import { useSettingsStore } from '@/state'
+import { useClient } from '@/context/client'
+import { useSmartParams } from '@/lib/client'
+
+const EMOJI_KEYS = Object.keys(emojiMapping).sort()
+const MAPPED_EMOJI_KEYS = EMOJI_KEYS.map(
+  (id) =>
+    ({
+      type: 'emoji',
+      label: `:${id}:`,
+      apply: emojiMapping[id as keyof typeof emojiMapping],
+    }) as Completion
+)
 
 interface Props {
   /**
@@ -79,6 +91,9 @@ export function TextEditor({
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
+  const client = useClient()
+  const { getValue } = useSettingsStore()
+  const params = useSmartParams()
 
   /**
    * Handle 'Enter' key presses
@@ -115,6 +130,67 @@ export function TextEditor({
     },
   ])
 
+  const emojies = useMemo(() => {
+    return ([] as Completion[]).concat(
+      MAPPED_EMOJI_KEYS.map((emoji) => ({
+        ...emoji,
+        url: unicodeEmojiUrl(getValue('appearance:unicode_emoji'), emoji.apply as string),
+      })),
+      client.emojis.map((emoji) => ({
+        type: 'emoji',
+        label: `:${emoji.name}:`,
+        apply: `:${emoji.id}: `,
+        url: emoji.url,
+      }))
+    )
+  }, [getValue, client])
+
+  const users = useMemo(() => {
+    const space = autoCompleteSearchSpace?.()
+    const items = space?.members ?? space?.users ?? client.users.toList()
+
+    return items.map((entry) => {
+      // avoiding using `instanceof`, presumed slow
+      const user = ((entry as { user: User })?.user ?? entry) as User
+
+      return {
+        type: 'user',
+        label: '@' + entry.displayName,
+        displayLabel: entry.displayName,
+        detail: entry.displayName !== user.username ? `${user.username}` : undefined,
+        apply: `<@${typeof entry.id === 'string' ? entry.id : entry.id.user}> `,
+        url: entry.animatedAvatarURL,
+      }
+    })
+  }, [autoCompleteSearchSpace, client])
+
+  const roles = useMemo(() => {
+    return (
+      autoCompleteSearchSpace?.().roles?.map(
+        (entry) =>
+          ({
+            type: 'role',
+            label: '%' + entry.name,
+            displayLabel: entry.name,
+            apply: `<%${entry.id}> `,
+            colour: entry.colour,
+          }) as Completion
+      ) ?? []
+    )
+  }, [autoCompleteSearchSpace])
+
+  const channels = useMemo(() => {
+    const items = autoCompleteSearchSpace?.().channels ?? client.channels.toList()
+    return items.map(
+      (entry) =>
+        ({
+          type: 'channel',
+          label: '#' + entry.name,
+          apply: `<#${entry.id}> `,
+        }) as Completion
+    )
+  }, [autoCompleteSearchSpace, client])
+
   // Initialize CodeMirror
   useEffect(() => {
     if (!containerRef.current) return
@@ -148,10 +224,10 @@ export function TextEditor({
           placeholderCompartment.of(placeholder ? placeholder(Placeholder ?? '') : []),
 
           /* Autocomplete */
-          codeMirrorAutoComplete(autoCompleteSearchSpace?.()),
+          codeMirrorAutoComplete({ emojies, channels, users, roles }),
 
           /* Custom items */
-          codeMirrorWidgets(),
+          codeMirrorWidgets(client, params.serverId),
           markPlugins,
 
           /* Widgets */

@@ -8,17 +8,15 @@ import {
   WidgetType,
 } from '@codemirror/view'
 
-import { useClient } from '@/context/client'
-import { useSmartParams } from '@/lib/client'
-import { RE_UNICODE_EMOJI, unicodeEmojiUrl } from '@/components/markdown/emoji'
-import { isInCodeBlock } from './code-mirror-common'
-import { parseUnicodeEmoji } from '@/components/markdown/plugins/unicode-emoji'
+import { Client } from 'chaty-client'
 import { Channel, ServerMember, ServerRole, User } from 'chaty-client/models'
-import { userInformation } from '@/context'
 
-export function codeMirrorWidgets() {
-  const getClient = useClient()
-  const params = useSmartParams()
+import { RE_UNICODE_EMOJI, unicodeEmojiUrl } from '@/components/markdown/emoji'
+import { parseUnicodeEmoji } from '@/components/markdown/plugins/unicode-emoji'
+import { userInformation } from '@/context'
+import { isInCodeBlock } from '.'
+
+export function codeMirrorWidgets(client: Client, serverId: string | undefined) {
 
   const widgetMatcher = new MatchDecorator({
     regexp: new RegExp(
@@ -33,9 +31,6 @@ export function codeMirrorWidgets() {
         return null
       }
 
-      const client = getClient
-      const { serverId } = params
-
       let widget: WidgetType = null!
 
       if (unicodeEmoji) {
@@ -46,20 +41,20 @@ export function codeMirrorWidgets() {
         widget = new EmojiWidget(`${client?.configuration?.features?.files?.url}/emojis/${emojiId}`)
       } else if (userId) {
         const member = serverId
-          ? getClient.serverMembers.getByKey({ server: serverId, user: userId })
+          ? client.serverMembers.getByKey({ server: serverId, user: userId })
           : undefined
 
-        const user = getClient.users.get(userId)
+        const user = client.users.get(userId)
 
         widget = new UserMentionWidget(user, member)
       } else if (channelId) {
-        const channel = getClient.channels.get(channelId)
+        const channel = client.channels.get(channelId)
 
         if (channel) {
           widget = new ChannelMentionWidget(channel)
         }
       } else if (roleId) {
-        const role = getClient.servers.get(serverId!)?.roles.get(roleId)
+        const role = client.servers.get(serverId!)?.roles.get(roleId)
 
         if (role) {
           widget = new RoleMentionWidget(role)

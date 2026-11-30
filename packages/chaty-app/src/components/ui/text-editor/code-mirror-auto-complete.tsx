@@ -1,8 +1,7 @@
 import { EditorView, keymap } from '@codemirror/view'
 import { autocompletion, closeCompletion, currentCompletions } from '@codemirror/autocomplete'
 
-import { AutoCompleteSearchSpace } from '@/components/common'
-import { codeMirrorAutoCompleteSource } from './code-mirror-auto-complete-source'
+import { CodeMirrorAutoCompleteData, codeMirrorAutoCompleteSource } from '.'
 
 const completionTheme = EditorView.theme({
   '.cm-scroller': {
@@ -70,12 +69,12 @@ const completionTheme = EditorView.theme({
   },
 })
 
-export function codeMirrorAutoComplete(searchSpace?: AutoCompleteSearchSpace) {
+export function codeMirrorAutoComplete(codeMirrdata: CodeMirrorAutoCompleteData) {
   const extension = autocompletion({
     activateOnTyping: true,
     aboveCursor: true,
     icons: false,
-    override: [codeMirrorAutoCompleteSource(() => searchSpace ?? {})],
+    override: [codeMirrorAutoCompleteSource(codeMirrdata)],
     closeOnBlur: false, // note: disable to debug styles
     tooltipClass: (state) => {
       const completions = currentCompletions(state)

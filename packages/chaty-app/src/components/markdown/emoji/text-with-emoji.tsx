@@ -22,7 +22,7 @@ export function TextWithEmoji({ content }: { content: string }) {
      */
     function pushToIndex(index: number) {
       if (lastIndex === index) return
-      components.push(<>{content!.slice(lastIndex, index)}</>)
+      components.push(<span key={index}>{content!.slice(lastIndex, index)}</span>)
     }
 
     RE_ANY_EMOJI.lastIndex = 0
