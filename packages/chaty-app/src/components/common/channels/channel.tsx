@@ -7,10 +7,10 @@ import { IconPin, IconSearch, IconX } from '@tabler/icons-react'
 import { MessagesGetRequest, MessageSort } from '@chaty-app/proto/web-plain/service/v1/messages'
 import { Channel as ChannelType } from 'chaty-client/models'
 
-import { Header, main } from '@/components/ui'
 import { ChannelHeader } from '.'
-import Messages from '@/components/common/messaging/messages'
-import { MessagesDraft, MembersSidebar, MessageSearchSidebar, NewMessages } from '@/components/common/messaging'
+import { Header, main } from '@/components/ui'
+import { Messages, MessagesDraft, MessageSearchSidebar, NewMessages } from '@/components/common/messaging'
+import { MembersSidebar } from '@/components/common/members'
 import { MessageComposition, TypingIndicator } from '@/components/common/messaging/composition'
 import { VoiceChannelCallCardMount } from '@/components/common/messaging/voice'
 

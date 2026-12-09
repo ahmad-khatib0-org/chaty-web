@@ -7,3 +7,6 @@ allowBuilds:
   protobufjs: true
   sharp: true
   unrs-resolver: true
+
+minimumReleaseAgeExclude:
+  - '@chaty-app/proto@0.2.40 || 0.2.41 || 0.2.50'

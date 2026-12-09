@@ -32,13 +32,6 @@ export function GroupsList({ tr }: Props) {
   // Use a ref to track the last ID to avoid stale closure issues
   const lastIdRef = useRef('')
 
-  // Keep the ref in sync with the groups array
-  useEffect(() => {
-    if (groups.length > 0) {
-      lastIdRef.current = groups[groups.length - 1].id
-    }
-  }, [groups])
-
   const fetchGroups = async (pageNum: number) => {
     await new Promise((res) => setTimeout(() => res(''), 50))
 
@@ -89,8 +82,15 @@ export function GroupsList({ tr }: Props) {
     if (inView && !error && hasMore) loadGroups()
   }, [inView, loadGroups, error, hasMore])
 
+  // Keep the ref in sync with the groups array
+  useEffect(() => {
+    if (groups.length > 0) {
+      lastIdRef.current = groups[groups.length - 1].id
+    }
+  }, [groups])
+
   return (
-    <div className='flex flex-col h-full'>
+    <div className='flex flex-col max-h-screen'>
       <div
         className='h-12 flex justify-between items-center px-4 shrink-0'
         style={{ backgroundColor: 'var(--primary-color)' }}>
@@ -128,7 +128,7 @@ export function GroupsList({ tr }: Props) {
         )}
 
         {groups.length > 0 && (
-          <div className='flex-1 overflow-y-auto'>
+          <div className='flex-1 max-h-full overflow-y-scroll'>
             <div className='divide-y divide-gray-100'>
               {groups.map((group) => (
                 <GroupsListItem key={group.id} item={group} tr={tr} />

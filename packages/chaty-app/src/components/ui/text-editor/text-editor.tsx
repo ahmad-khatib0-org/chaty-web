@@ -147,7 +147,7 @@ export function TextEditor({
 
   const users = useMemo(() => {
     const space = autoCompleteSearchSpace?.()
-    const items = space?.members ?? space?.users ?? client.users.toList()
+    const items = (space?.members ?? space?.users ?? client.users.toList()).filter((entry) => entry != undefined)
 
     return items.map((entry) => {
       // avoiding using `instanceof`, presumed slow
@@ -155,8 +155,8 @@ export function TextEditor({
 
       return {
         type: 'user',
-        label: '@' + entry.displayName,
-        displayLabel: entry.displayName,
+        label: entry.displayName ? '@' + entry.displayName : '',
+        displayLabel: entry.displayName ? entry.displayName : '',
         detail: entry.displayName !== user.username ? `${user.username}` : undefined,
         apply: `<@${typeof entry.id === 'string' ? entry.id : entry.id.user}> `,
         url: entry.animatedAvatarURL,

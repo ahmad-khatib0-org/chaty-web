@@ -91,7 +91,7 @@ type Props = {
   atEndRef?: (fn: () => boolean) => void
 }
 
-function Messages({
+export function Messages({
   tr,
   channel,
   fetchLimit,
@@ -780,4 +780,3 @@ function Messages({
   )
 }
 
-export default Messages
