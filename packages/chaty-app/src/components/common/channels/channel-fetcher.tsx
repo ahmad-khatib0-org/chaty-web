@@ -7,7 +7,7 @@ import { Channel } from "chaty-client/models"
 
 import { grpcClient, handleGrpcErr, useSmartParams } from "@/lib/client"
 import { useClient } from "@/context/client"
-import { useAppStore } from "@/state"
+import { useAppStore, useChannelsStore } from "@/state"
 
 type Props = {
   /** a please retry message */
@@ -16,7 +16,7 @@ type Props = {
 
 export type ChannelFetcherHandle = {
   triggerFetchChannel: (chanId: string) => void
-  getChannel: () => Channel | undefined
+  getChannel: () => Channel | null
 }
 
 export const ChannelFetcher = forwardRef<ChannelFetcherHandle, Props>(
@@ -24,7 +24,7 @@ export const ChannelFetcher = forwardRef<ChannelFetcherHandle, Props>(
     const [loading, setLoading] = useState(false)
     const [err, setErr] = useState("")
     const [errStatus, setErrStatus] = useState<number>()
-    const [channel, setChannel] = useState<Channel>()
+    const { setCurrentChannel, currentChannel } = useChannelsStore((state) => state)
 
     const params = useSmartParams()
     const info = useAppStore((state) => state.clientInfo)
@@ -41,7 +41,15 @@ export const ChannelFetcher = forwardRef<ChannelFetcherHandle, Props>(
           setErr(response.value.message)
           setErrStatus(response.value.statusCode)
         } else if (response.case === "data") {
-          setChannel(client.channels.getOrCreate(response.value.id, response.value))
+          const channel = client.channels.getOrCreate(response.value.id, response.value)
+          // `getOrCreate` returns an existing instance without applying a fresh
+          // payload when the channel is already known (e.g. pre-populated from a
+          // channel list or real-time update). Sync the fetched data onto the
+          // underlying object so `channel.group`/`channel.name` are populated
+          // immediately instead of only after an unrelated store update forces a
+          // re-render.
+          client.channels.updateUnderlyingObject(response.value.id, response.value as never)
+          setCurrentChannel(channel)
         }
       } catch (err) {
         setErr(handleGrpcErr(err, info.languageSymbol))
@@ -53,7 +61,7 @@ export const ChannelFetcher = forwardRef<ChannelFetcherHandle, Props>(
     // Expose the methods to the parent
     useImperativeHandle(ref, () => ({
       triggerFetchChannel: async (id: string) => await fetchChannel(id),
-      getChannel: () => channel,
+      getChannel: () => currentChannel,
     }))
 
     useEffect(() => {

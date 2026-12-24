@@ -8,7 +8,7 @@ interface LinkSafetyState {
   reset: () => void
 }
 
-const storeFn: StateCreator<LinkSafetyState> = (set, get) => ({
+const storeFn: StateCreator<LinkSafetyState, [["zustand/devtools", never]]> = (set, get) => ({
   savedOrigins: [],
 
   isTrusted: (url: URL) => {
@@ -19,15 +19,12 @@ const storeFn: StateCreator<LinkSafetyState> = (set, get) => ({
     const currentOrigins = get().savedOrigins
     if (currentOrigins.includes(url.origin)) return
 
-    set({ savedOrigins: [...currentOrigins, url.origin] })
+    set({ savedOrigins: [...currentOrigins, url.origin] }, undefined, "linkSafety/trust")
   },
 
   reset: () => {
-    set({ savedOrigins: [] })
+    set({ savedOrigins: [] }, undefined, "linkSafety/reset")
   },
 })
 
-export const useLinkSafetyStore =
-  process.env.NODE_ENV === 'development'
-    ? create<LinkSafetyState>()(devtools(storeFn, { name: 'LinkSafety Store', enabled: false }))
-    : create<LinkSafetyState>()(storeFn)
+export const useLinkSafetyStore = create<LinkSafetyState>()(devtools(storeFn, { name: 'LinkSafety Store', enabled: false }))

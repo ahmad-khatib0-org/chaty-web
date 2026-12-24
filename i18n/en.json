@@ -546,5 +546,37 @@
   {
     "id": "messages.save_to_your_notes",
     "tr": "Save to you notes"
+  },
+  {
+    "id": "channels.click_to_show",
+    "tr": "Click to show channel information"
+  },
+  {
+    "id": "channels.start_of_notes",
+    "tr": "This is the start of your notes."
+  },
+  {
+    "id": "channels.start_of_conversation",
+    "tr": "This is the start of your conversation."
+  },
+  {
+    "id": "users.status.online",
+    "tr": "Online"
+  },
+  {
+    "id": "users.status.busy",
+    "tr": "Busy"
+  },
+  {
+    "id": "users.status.focus",
+    "tr": "Focus"
+  },
+  {
+    "id": "users.status.idle",
+    "tr": "Idle"
+  },
+  {
+    "id": "users.status.invisible",
+    "tr": "Invisible"
   }
 ]

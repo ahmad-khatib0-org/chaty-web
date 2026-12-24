@@ -90,7 +90,7 @@ export function GroupsList({ tr }: Props) {
   }, [groups])
 
   return (
-    <div className='flex flex-col max-h-screen'>
+    <div className='flex flex-col max-h-[calc(100vh-4rem)]'>
       <div
         className='h-12 flex justify-between items-center px-4 shrink-0'
         style={{ backgroundColor: 'var(--primary-color)' }}>

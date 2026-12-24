@@ -274,14 +274,10 @@ export function MessageComposition({ channel, onMessageSend, tr }: Props) {
             {({ ref, onClickGif, onClickEmoji }) => (
               <>
                 <MessageBox.InlineIcon size='normal'>
-                  <Button onClick={onClickGif}>
-                    <IconGif size={20} />
-                  </Button>
+                  <IconGif onClick={onClickGif} size={24} className='cursor-pointer' />
                 </MessageBox.InlineIcon>
                 <MessageBox.InlineIcon size='normal'>
-                  <Button onClick={onClickEmoji}>
-                    <IconMoodKid size={20} />
-                  </Button>
+                  <IconMoodKid onClick={onClickEmoji} size={24} className='cursor-pointer' />
                 </MessageBox.InlineIcon>
                 <div ref={ref} />
               </>

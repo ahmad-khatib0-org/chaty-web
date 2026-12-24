@@ -39,7 +39,7 @@ interface LayoutState {
   clean: (input: Partial<LayoutState>) => LayoutState
 }
 
-const storeFn: StateCreator<LayoutState> = (set, get) => {
+const storeFn: StateCreator<LayoutState, [["zustand/devtools", never]]> = (set, get) => {
   const getDefaultState = () => ({
     activeInterface: 'home' as const,
     activePath: {
@@ -83,7 +83,7 @@ const storeFn: StateCreator<LayoutState> = (set, get) => {
     },
 
     setActiveInterface: (interfaceId: string) => {
-      set({ activeInterface: interfaceId })
+      set({ activeInterface: interfaceId }, undefined, "layout/setActiveInterface")
     },
 
     setActivePath: (interfaceId: string, path: string) => {
@@ -92,7 +92,7 @@ const storeFn: StateCreator<LayoutState> = (set, get) => {
           ...state.activePath,
           [interfaceId]: path,
         },
-      }))
+      }), undefined, "layout/setActivePath")
     },
 
     setOpenSection: (sectionId: string, value: boolean, defaultValue = false) => {
@@ -101,7 +101,7 @@ const storeFn: StateCreator<LayoutState> = (set, get) => {
           ...state.openSections,
           [sectionId]: value === defaultValue ? undefined! : value,
         },
-      }))
+      }), undefined, "layout/setOpenSection")
     },
 
     toggleSectionState: (sectionId: string, defaultValue?: boolean) => {
@@ -139,7 +139,4 @@ const storeFn: StateCreator<LayoutState> = (set, get) => {
   }
 }
 
-export const useLayoutStore =
-  process.env.NODE_ENV === 'development'
-    ? create<LayoutState>()(devtools(storeFn, { name: 'Layout Store' }))
-    : create<LayoutState>()(storeFn)
+export const useLayoutStore = create<LayoutState>()(devtools(storeFn, { name: 'Layout Store' }))

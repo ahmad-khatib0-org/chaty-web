@@ -4,6 +4,7 @@ import { createContext, ReactNode, useEffect, useState } from 'react'
 import {
   useAppStore,
   useAuthStore,
+  useChannelsStore,
   useDraftsStore,
   useGroupsStore,
   useLayoutStore,
@@ -16,6 +17,7 @@ export const useStore = {
   app: useAppStore,
   groups: useGroupsStore,
   auth: useAuthStore,
+  channels: useChannelsStore,
   drafts: useDraftsStore,
   linkSafety: useLinkSafetyStore,
   ordering: useOrderingStore,
@@ -31,9 +33,7 @@ export type StoreType = typeof useStore
 export async function hydrateAllStores() {
   await Promise.all([useAuthStore.getState().hydrate()])
 
-  if (process.env.NODE_ENV === 'development') {
-    console.info('[store] All stores hydrated from disk.')
-  }
+  console.info('[store] All stores hydrated from disk.')
 }
 
 const StateContext = createContext<null>(null)

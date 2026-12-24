@@ -258,7 +258,7 @@ export interface DraftsState extends TypeDraft {
   setNodeReplacement: (fn: (value: readonly [string | '_focus'] | undefined) => void) => void
 }
 
-const storeFn: StateCreator<DraftsState> = (set, get) => {
+const storeFn: StateCreator<DraftsState, [["zustand/devtools", never]]> = (set, get) => {
   const fileCache: Record<string, FileCacheEntry> = {}
   let textSelection: TextSelection | undefined
   let setNodeReplacement: ((value: readonly [string | '_focus'] | undefined) => void) | undefined
@@ -275,7 +275,7 @@ const storeFn: StateCreator<DraftsState> = (set, get) => {
     hydrate: () => { },
 
     reset: () => {
-      set({ drafts: {} })
+      set({ drafts: {} }, undefined, "drafts/reset")
     },
 
     clean: (input: Partial<TypeDraft>): TypeDraft => {
@@ -360,7 +360,7 @@ const storeFn: StateCreator<DraftsState> = (set, get) => {
       console.info('[draft] updated to ', data)
       set((state) => ({
         drafts: { ...state.drafts, [channelId]: data },
-      }))
+      }), undefined, "drafts/setDraft")
     },
 
     // TODO: implement
@@ -557,20 +557,20 @@ const storeFn: StateCreator<DraftsState> = (set, get) => {
 
     setEditingMessage: (message) => {
       if (message instanceof Message) {
-        set({ editingMessageContent: message.content })
-        set({ editingMessageId: message.id })
+        set({ editingMessageContent: message.content }, undefined, "drafts/setEditingMessage")
+        set({ editingMessageId: message.id }, undefined, "drafts/setEditingMessage")
       } else {
-        set({ editingMessageContent: undefined })
-        set({ editingMessageId: message })
+        set({ editingMessageContent: undefined }, undefined, "drafts/setEditingMessage")
+        set({ editingMessageId: message }, undefined, "drafts/setEditingMessage")
       }
     },
 
     setEditingMessageContent: (content: string) => {
-      set({ editingMessageContent: content })
+      set({ editingMessageContent: content }, undefined, "drafts/setEditingMessageContent")
     },
 
     setEditingMessageId: (id: string | true | undefined) => {
-      set({ editingMessageId: id })
+      set({ editingMessageId: id }, undefined, "drafts/setEditingMessageId")
     },
 
     setNodeReplacement: (fn: (value: readonly [string | '_focus'] | undefined) => void) => {
@@ -580,6 +580,4 @@ const storeFn: StateCreator<DraftsState> = (set, get) => {
 }
 
 export const useDraftsStore =
-  process.env.NODE_ENV === 'development'
-    ? create<DraftsState>()(devtools(storeFn, { name: 'App Store' }))
-    : create<DraftsState>()(storeFn)
+  create<DraftsState>()(devtools(storeFn, { name: 'Drafts Store' }))

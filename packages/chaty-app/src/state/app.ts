@@ -16,20 +16,24 @@ interface AppState {
   setClientConnState: (state: ConnectionState) => void
 }
 
-const storeFn: StateCreator<AppState> = (set) => ({
+const storeFn: StateCreator<AppState, [["zustand/devtools", never]]> = (set) => ({
   clientInfo: createDefaultClientInformation(),
-  setClientInfo: (clientInfo: ClientInformation) => set({ clientInfo }),
+  setClientInfo: (clientInfo: ClientInformation) =>
+    set({ clientInfo }, undefined, "app/setClientInfo"),
   clientEssentialInfo: { languageName: '', languageSymbol: '', currency: '', country: '' },
-  setClientEssentialInfo: (info) => set((state) => ({ clientInfo: state.clientInfo, ...info })),
+  setClientEssentialInfo: (info) =>
+    set((state) => ({ clientInfo: state.clientInfo, ...info }), undefined, "app/setClientEssentialInfo"),
   updateClientInfo: (updates) =>
-    set((state) => ({
-      clientInfo: { ...state.clientInfo, ...updates },
-    })),
+    set(
+      (state) => ({
+        clientInfo: { ...state.clientInfo, ...updates },
+      }),
+      undefined,
+      "app/updateClientInfo"
+    ),
   clientConnState: ConnectionState.Disconnected,
-  setClientConnState: (clientConnState) => set({ clientConnState }),
+  setClientConnState: (clientConnState) =>
+    set({ clientConnState }, undefined, "app/setClientConnState"),
 })
 
-export const useAppStore =
-  process.env.NODE_ENV === 'development'
-    ? create<AppState>()(devtools(storeFn, { name: 'App Store' }))
-    : create<AppState>()(storeFn)
+export const useAppStore = create<AppState>()(devtools(storeFn, { name: 'App Store' }))

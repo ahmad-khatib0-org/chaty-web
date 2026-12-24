@@ -1,5 +1,6 @@
-import { create } from 'zustand'
 import localforage from 'localforage'
+import { create, StateCreator } from 'zustand'
+import { devtools } from 'zustand/middleware'
 
 export type Session = {
   id: string
@@ -16,15 +17,15 @@ interface AuthState {
   hydrate: () => Promise<void>
 }
 
-export const useAuthStore = create<AuthState>((set, get) => ({
+const storeFn: StateCreator<AuthState, [["zustand/devtools", never]]> = (set, get) => ({
   session: undefined,
   setSession: (session) => {
-    set({ session })
+    set({ session }, undefined, "auth/setSession")
     localforage.setItem('auth', { session })
   },
 
   removeSession: () => {
-    set({ session: undefined })
+    set({ session: undefined }, undefined, "auth/removeSession")
     localforage.removeItem('auth')
   },
 
@@ -32,21 +33,25 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const session = get().session
     if (session && !session.valid) {
       const updated = { ...session, valid: true }
-      set({ session: updated })
+      set({ session: updated }, undefined, "auth/markValid")
       localforage.setItem('auth', { session: updated })
     }
   },
 
   hydrate: async () => {
     if ((process.env.NEXT_PUBLIC_DEV_SESSION_ID ?? '') && (process.env.NEXT_PUBLIC_DEV_USER_ID ?? '')) {
-      set({
-        session: {
-          id: process.env.NEXT_PUBLIC_DEV_SESSION_ID ?? '',
-          token: process.env.NEXT_PUBLIC_DEV_TOKEN ?? '',
-          userId: process.env.NEXT_PUBLIC_DEV_USER_ID ?? '',
-          valid: true,
+      set(
+        {
+          session: {
+            id: process.env.NEXT_PUBLIC_DEV_SESSION_ID ?? '',
+            token: process.env.NEXT_PUBLIC_DEV_TOKEN ?? '',
+            userId: process.env.NEXT_PUBLIC_DEV_USER_ID ?? '',
+            valid: true,
+          },
         },
-      })
+        undefined,
+        "auth/hydrate"
+      )
       return
     }
 
@@ -54,8 +59,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (data?.session) {
       const { id, token, userId, valid } = data.session
       if (id && token && userId) {
-        set({ session: { id, token, userId, valid } })
+        set({ session: { id, token, userId, valid } }, undefined, "auth/hydrate")
       }
     }
   },
-}))
+})
+
+export const useAuthStore = create<AuthState>()(devtools(storeFn, { name: 'Auth Store' }))

@@ -11,7 +11,7 @@ interface Props {
  */
 export function ConversationStart({ startOfNotes, startOfConversation, channel }: Props) {
   return (
-    <div className='select-none flex flex-col'>
+    <div className='select-none flex flex-col mt-12 ms-4'>
       {channel.type !== ChannelType.SavedMessages && (
         <h1>
           {channel.text
@@ -23,7 +23,7 @@ export function ConversationStart({ startOfNotes, startOfConversation, channel }
                 : ''}
         </h1>
       )}
-      <h2>{channel.type === ChannelType.SavedMessages ? startOfNotes : startOfConversation}</h2>
+      <h2 className='mt-6'>{channel.type === ChannelType.SavedMessages ? startOfNotes : startOfConversation}</h2>
     </div>
   )
 }

@@ -35,7 +35,7 @@ export default async function Layout({ children }: Readonly<{ children: React.Re
     <div className='grid grid-cols-[auto_1fr] min-h-screen max-h-screen'>
       <AppSidebar email={email} tr={tr} />
       <div className='grid grid-rows-[auto,1fr] max-h-screen overflow-hidden'>
-        <div className='overflow-y-auto' style={{ maxHeight: 'calc(100vh - 56px)' }}>
+        <div style={{ maxHeight: 'calc(100vh - 56px)' }}>
           {children}
         </div>
       </div>

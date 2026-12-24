@@ -1,13 +1,14 @@
 'use client'
 import { useState } from 'react'
 import { Modal, TextInput, LoadingOverlay, Checkbox, Button, Tooltip } from '@mantine/core'
-import { IconPlus } from '@tabler/icons-react'
 import { useForm } from '@mantine/form'
-import { yupResolver } from 'mantine-form-yup-resolver'
 import { notifications } from '@mantine/notifications'
+import { yupResolver } from 'mantine-form-yup-resolver'
+import { IconPlus } from '@tabler/icons-react'
+
+import { AppError } from '@chaty-app/proto/web/shared/v1/error_pb'
 
 import UsernamesSearch from '@/components/common/usernames-search'
-import { AppError } from '@chaty-app/proto/web/shared/v1/error_pb'
 import { ObjString } from '@/types/shared'
 import { grpcClient, handleGrpcErr, GroupsCreateHelpers } from '@/lib/client'
 import { useAppStore } from '@/state'

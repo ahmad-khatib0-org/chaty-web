@@ -11,14 +11,11 @@ interface GroupsState {
   setChannel: (channel: Channel) => void
 }
 
-const storeFn: StateCreator<GroupsState> = (set) => ({
+const storeFn: StateCreator<GroupsState, [["zustand/devtools", never]]> = (set) => ({
   currentGroup: null,
-  setCurrentGroup: (currentGroup) => set({ currentGroup }),
+  setCurrentGroup: (currentGroup) => set({ currentGroup }, undefined, "groups/setCurrentGroup"),
   channel: null,
-  setChannel: (channel: Channel) => set({ channel }),
+  setChannel: (channel: Channel) => set({ channel }, undefined, "groups/setChannel"),
 })
 
-export const useGroupsStore =
-  process.env.NODE_ENV === 'development'
-    ? create<GroupsState>()(devtools(storeFn, { name: 'Groups Store', enabled: false }))
-    : create<GroupsState>()(storeFn)
+export const useGroupsStore = create<GroupsState>()(devtools(storeFn, { name: 'Groups Store', enabled: false }))

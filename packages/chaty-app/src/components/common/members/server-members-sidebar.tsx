@@ -163,11 +163,11 @@ export function ServerMemberSidebar({ channel, tr, scrollTargetElement }: Props)
   }
 
   return (
-    <div ref={containerRef} className='pr-4 [var(--layout-width-channel-sidebar)] h-full overflow-auto'>
+    <div ref={containerRef} className='pr-4 bg-(--primary-color) [var(--layout-width-channel-sidebar)] min-h-full h-full overflow-y-scroll'>
       <div className='mt-3 ml-3.5 -mb-3 text-(--md-sys-color-on-surface) text-xs font-medium'>
         <Group align='center'>
           <UserStatus size='0.7em' status='Online' />
-          {onlineCount} {tr.membersOnline}
+          <p className='text-white'>{onlineCount} {tr.membersOnline}</p>
         </Group>
 
         {dimensions.width > 0 && (

@@ -255,6 +255,6 @@ export class MessageWebhook {
    * Get the avatar URL for this message webhook
    */
   get avatarURL(): string {
-    return this.webhook.icon?.id ?? `${this.client.options.baseURL}/users/${this.id}/default_avatar`
+    return this.webhook.icon?.id ?? `${this.client.options.filesURL}/users/${this.id}/default_avatar`
   }
 }

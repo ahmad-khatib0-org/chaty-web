@@ -47,8 +47,8 @@ export function GroupMembersSidebar({ channel, tr, scrollTargetElement }: Props)
   }
 
   return (
-    <div ref={containerRef} className='pr-4 w-(--layout-width-channel-sidebar) h-full overflow-auto'>
-      <div className='mt-3 ml-3.5 text-(--md-sys-color-on-surface) text-xs font-medium'>
+    <div ref={containerRef} className='pr-4 w-(--layout-width-channel-sidebar) min-h-full h-full overflow-y-scroll bg-(--primary-color)'>
+      <div className='mt-3 ml-3.5 text-(--md-sys-color-on-surface) text-white text-xs font-medium'>
         {channel.recipientIds.size} {tr.members}
       </div>
 

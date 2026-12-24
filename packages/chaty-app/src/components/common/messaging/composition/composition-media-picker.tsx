@@ -125,8 +125,6 @@ function Picker({
   )
 }
 
-export const compositionContent = 'flex-1 min-h-0'
-
 // Export context hook
 export function useCompositionMediaPicker() {
   const context = useContext(CompositionMediaPickerContext)

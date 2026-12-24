@@ -42,9 +42,9 @@ export type Events = {
  */
 export type ClientOptions = Partial<EventClientOptions> & {
   /**
-   * Base URL of the API server
-   */
-  baseURL: string
+    * Base URL of the FILES server
+  */
+  filesURL: string
 
   /**
    * Whether to allow partial objects to emit from events
@@ -139,7 +139,7 @@ export class Client {
   constructor(grpcClient: GrpcClientType, options?: Partial<ClientOptions>, configuration?: ChatyConfig) {
     this.grpcClient = grpcClient
     this.options = {
-      baseURL: 'https://stoat.chat/api',
+      filesURL: 'http://localhost:5003',
       partials: false,
       syncUnreads: false,
       autoReconnect: true,

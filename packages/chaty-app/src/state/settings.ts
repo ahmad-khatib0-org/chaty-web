@@ -114,7 +114,7 @@ const getDefaultSettings = (): TypeSettings => {
   }
 }
 
-const storeFn: StateCreator<SettingsState> = (set, get) => ({
+const storeFn: StateCreator<SettingsState, [["zustand/devtools", never]]> = (set, get) => ({
   settings: getDefaultSettings(),
 
   /**
@@ -128,7 +128,7 @@ const storeFn: StateCreator<SettingsState> = (set, get) => ({
         ...state.settings,
         [key]: value,
       },
-    }))
+    }), undefined, "settings/setValue")
   },
 
   /**
@@ -145,7 +145,7 @@ const storeFn: StateCreator<SettingsState> = (set, get) => ({
    * Reset all settings to default values
    */
   resetSettings: () => {
-    set({ settings: getDefaultSettings() })
+    set({ settings: getDefaultSettings() }, undefined, "settings/resetSettings")
   },
 
   /**
@@ -175,7 +175,4 @@ const storeFn: StateCreator<SettingsState> = (set, get) => ({
   },
 })
 
-export const useSettingsStore =
-  process.env.NODE_ENV === 'development'
-    ? create<SettingsState>()(devtools(storeFn, { name: 'Settings Store', enabled: false }))
-    : create<SettingsState>()(storeFn)
+export const useSettingsStore = create<SettingsState>()(devtools(storeFn, { name: 'Settings Store', enabled: false }))

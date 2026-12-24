@@ -25,15 +25,16 @@ export function Member({ user, member, tr }: { user?: User; member?: ServerMembe
   const presence = (user ?? member?.user)?.presence
 
   const getStatusText = () => {
-    if (!presence) return tr.offline
-    switch (presence) {
-      case 'Online':
+    const presenceLc = presence?.toLowerCase()
+    if (!presenceLc) return tr.offline
+    switch (presenceLc) {
+      case 'online':
         return tr.online
-      case 'Busy':
+      case 'busy':
         return tr.busy
-      case 'Focus':
+      case 'focus':
         return tr.focus
-      case 'Idle':
+      case 'idle':
         return tr.idle
       default:
         return tr.offline
@@ -42,7 +43,7 @@ export function Member({ user, member, tr }: { user?: User; member?: ServerMembe
 
   return (
     <div className='cursor-pointer hover:bg-(--md-sys-color-surface-hover) rounded-lg'>
-      <div className='flex items-center gap-3 px-3 py-1.5 h-10.5'>
+      <div className='flex items-center justify-center gap-3 px-3 py-1.5 h-10.5'>
         <div className='relative'>
           <Avatar src={userInfo.avatar} size={32} holepunch='bottom-right' />
           <div className='absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-(--md-sys-color-surface)'>
@@ -53,11 +54,11 @@ export function Member({ user, member, tr }: { user?: User; member?: ServerMembe
         </div>
 
         <div className='flex flex-col justify-center h-full min-w-0 flex-1'>
-          <div className='truncate text-sm font-medium text-(--md-sys-color-on-surface)'>
+          <div className='truncate text-sm font-medium text-white text-(--md-sys-color-on-surface)'>
             {userInfo.username}
           </div>
           {presence && (
-            <Tooltip label={<TextWithEmoji content={getStatusText()} />} position='top-start'>
+            <Tooltip className='text-white' label={<TextWithEmoji content={getStatusText()} />} position='top-start'>
               <div className='truncate text-xs text-(--md-sys-color-on-surface-variant)'>
                 <TextWithEmoji content={getStatusText()} />
               </div>

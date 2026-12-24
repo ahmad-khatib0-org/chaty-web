@@ -6,7 +6,6 @@ interface Props {
 }
 
 export function ChannelWrapper({ tr }: Props) {
-
   return (
     <>
       <ChannelFetcher tryAgainMsg="Please try again" />

@@ -195,6 +195,12 @@ export function TextEditor({
   useEffect(() => {
     if (!containerRef.current) return
 
+    const myTheme = EditorView.theme({
+      '&': { color: 'black', backgroundColor: '#034', borderRadius: '24px', border: '1px black dashed' },
+      '.cm-content': { caretColor: '#0e9' },
+      '&.cm-focused .cm-selectionBackground': { backgroundColor: '#074' },
+    }, { dark: true });
+
     /**
      * CodeMirror instance
      */
@@ -232,6 +238,7 @@ export function TextEditor({
 
           /* Widgets */
           markdownTheme,
+          myTheme,
 
           /* Handle change event */
           EditorView.updateListener.of((view) => {
@@ -305,15 +312,12 @@ export function TextEditor({
     }, 0)
   }, [autoFocus])
 
-  return <div ref={containerRef} className={editor} />
+  return <div ref={containerRef} className={`${editor}`} />
 }
 
 const editor = `
-  flex-grow self-center text-[var(--md-sys-color-on-surface)] font-normal text-[var(--message-size)] font-[var(--fonts-primary)]
-  
-  & .cm-editor.cm-focused {
-    outline: none !important;
-  }
+  flex-grow self-center text-[var(--md-sys-color-on-surface)] font-normal 
+  text-[var(--message-size)] font-[var(--fonts-primary)]
 
   /* copied from elements.ts */
   & .md-h1 {

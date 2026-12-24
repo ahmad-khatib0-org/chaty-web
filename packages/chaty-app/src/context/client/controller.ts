@@ -114,7 +114,7 @@ class Lifecycle {
     this.onState = this.onState.bind(this)
 
     this.client = new Client(grpcClient(), {
-      baseURL: process.env.NEXT_PUBLIC_GRPC_ENDPOINT ?? '',
+      filesURL: process.env.NEXT_PUBLIC_MEDIA_URL ?? '',
       autoReconnect: false,
       syncUnreads: true,
       debug: process.env.NODE_ENV === 'development',
@@ -125,7 +125,7 @@ class Lifecycle {
       app: String(),
       build: {} as never,
       features: {
-        files: { enabled: true, url: '' },
+        files: { enabled: true, url: process.env.NEXT_PUBLIC_MEDIA_URL ?? '' },
         proxy: { enabled: true, url: '' },
         captcha: {} as never,
         email: true,

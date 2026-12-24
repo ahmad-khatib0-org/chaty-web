@@ -19,11 +19,11 @@ export const Header: React.FC<Props> = ({
   className = '',
 }) => {
   const baseClasses =
-    'gap-2.5 flex flex-shrink-0 px-4 items-center font-semibold select-none overflow-hidden h-12 rounded-lg text-[var(--md-sys-color-on-surface)] fill-[var(--md-sys-color-on-surface)] bg-cover bg-center [&_svg]:flex-shrink-0'
+    'bg-(--primary-color) gap-2.5 flex flex-shrink-0 px-4 items-center font-semibold select-none overflow-hidden h-12 text-[var(--md-sys-color-on-surface)] fill-[var(--md-sys-color-on-surface)] bg-cover bg-center [&_svg]:flex-shrink-0'
 
   const placementClasses = {
-    primary: 'm-4 mr-4 mb-4 mt-4',
-    secondary: 'm-4 bg-[var(--md-sys-color-surface-variant)]',
+    primary: '',
+    secondary: 'bg-[var(--md-sys-color-surface-variant)]',
   }
 
   const imageClasses = image

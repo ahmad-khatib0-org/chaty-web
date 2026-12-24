@@ -4,7 +4,7 @@ import { Loader } from '@mantine/core'
 import { Channel } from 'chaty-client/models'
 
 import { useClient } from '@/context/client'
-import { useAppStore } from '@/state'
+import { useAppStore, useChannelsStore } from '@/state'
 import { grpcClient, handleGrpcErr } from '@/lib/client'
 import { GroupMembersSidebar, ServerMemberSidebar } from '.'
 
@@ -22,17 +22,19 @@ interface Props {
   }
 }
 
+// TODO: handle fetching error
 export function MembersSidebar({ channel, tr, scrollTargetElement }: Props) {
   const client = useClient()
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState('')
+  const setFetchedIDs = useChannelsStore((state) => state.setFetchedChannelsMembersOrGroupsIDS)
+  const fetchedIDs = useChannelsStore((state) => state.fetchedChannelsMembersOrGroupsIDS)
 
   const info = useAppStore((state) => state.clientInfo)
 
   const fetchServerMembers = async () => {
-    if (loading || !channel.text) return
+    if (loading || !channel.text || fetchedIDs.includes(channel.id)) return
     setLoading(true)
-    await new Promise((res) => setTimeout(() => res(''), 9000))
 
     try {
       const { response } = await grpcClient().serverMembersGet({ serverId: channel.text.serverId })
@@ -43,6 +45,7 @@ export function MembersSidebar({ channel, tr, scrollTargetElement }: Props) {
         const users = response.value?.users
         members?.forEach((member) => client.serverMembers.getOrCreate(member.userId, member))
         users?.forEach((user) => client.users.getOrCreate(user.id, user))
+        setFetchedIDs(channel.id)
       }
     } catch (err) {
       setErr(handleGrpcErr(err, info.languageSymbol))
@@ -52,18 +55,16 @@ export function MembersSidebar({ channel, tr, scrollTargetElement }: Props) {
   }
 
   const fetchGroupRecipientsGet = async () => {
-    if (loading || !channel.group) return
+    if (loading || !channel.group || fetchedIDs.includes(channel.id)) return
     setLoading(true)
-    await new Promise((res) => setTimeout(() => res(''), 9000))
 
     try {
       const { response } = await grpcClient().groupsRecipientsGet({ channelId: channel.id })
       if (response.case === 'error') {
         setErr(response.value.message)
       } else {
-        const users = response.value?.users
-        console.log('response of users ', users);
-        users?.forEach((user) => client.users.getOrCreate(user.id, user))
+        response.value?.users?.forEach((user) => client.users.getOrCreate(user.id, user))
+        setFetchedIDs(channel.id)
       }
     } catch (err) {
       setErr(handleGrpcErr(err, info.languageSymbol))
@@ -79,7 +80,11 @@ export function MembersSidebar({ channel, tr, scrollTargetElement }: Props) {
 
   if (!channel.group && !channel.text) return null
 
-  if (loading) return <Loader />
+  if (loading) return <Loader
+    color="white"
+    style={{ width: '100%' }}
+    className='flex! items-center justify-center pr-4 w-(--layout-width-channel-sidebar) min-h-full h-full overflow-y-scroll bg-(--primary-color)'
+  />
 
   if (channel.group) {
     return <GroupMembersSidebar channel={channel} tr={tr} scrollTargetElement={scrollTargetElement} />

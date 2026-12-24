@@ -15,7 +15,7 @@ export function HeaderIcon({ children }: { children: React.ReactNode }) {
   return (
     <Tooltip label='Toggle main sidebar' position='bottom'>
       <div
-        className='flex cursor-pointer items-center'
+        className='flex cursor-pointer items-center text-white'
         onClick={() => toggleSectionState(LAYOUT_SECTIONS.PRIMARY_SIDEBAR, true)}>
         {isSidebarOpen && <IconChevronLeft size={20} />}
         {!isSidebarOpen && <IconChevronRight size={20} />}

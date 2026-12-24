@@ -1,4 +1,4 @@
-import { ActionIcon, TextInput, Tooltip } from '@mantine/core'
+import { ActionIcon, Tooltip } from '@mantine/core'
 import {
   IconGrid3x3,
   IconMail,
@@ -9,13 +9,10 @@ import {
   IconUsers,
 } from '@tabler/icons-react'
 
-import { Channel } from 'chaty-client/models'
-
 import { HeaderIcon, OverflowingText, UserStatus } from '@/components/ui'
-import { SidebarState } from '@/components/common/channels'
 import { TextWithEmoji } from '@/components/markdown/emoji/text-with-emoji'
-
-import { LAYOUT_SECTIONS, useLayoutStore } from '@/state'
+import { LAYOUT_SECTIONS, useChannelsStore, useLayoutStore } from '@/state'
+import { Keybind, KeybindAction } from '@/lib/client/keybinds'
 
 interface Props {
   tr: {
@@ -26,125 +23,102 @@ interface Props {
     viewPinned: string
     searchMessages: string
   }
-  /**
-   * Channel to render header for
-   */
-  channel: Channel
-
-  /**
-   * Sidebar state
-   */
-  sidebarState?: SidebarState
-
-  /**
-   * Set sidebar state
-   */
-  setSidebarState?: React.Dispatch<React.SetStateAction<SidebarState>>
 }
 
 /**
  * Common channel header component
  */
-export function ChannelHeader({ channel, setSidebarState, sidebarState, tr }: Props) {
+export function ChannelHeader({ tr }: Props) {
+  const { sidebarState, setSidebarState } = useChannelsStore((state) => state)
+  const channel = useChannelsStore((state) => state.currentChannel)
   const { toggleSectionState, setOpenSection } = useLayoutStore()
 
-  const searchValue = sidebarState?.state === 'search' ? sidebarState.query : ''
+  if (!channel || (!channel.group && !channel.text && !channel.saved && !channel.direct)) return null
 
   return (
-    <div className='flex items-center gap-2 flex-1 min-w-0'>
-      {(channel.text || channel.group) && (
-        <>
+    <div className='flex items-center justify-between gap-2 bg-(--primary-color) h-12'>
+      {(channel.group || channel.text) && (
+        <div className='flex items-center gap-x-2'>
           <div className='flex items-center justify-center w-8 h-8'>
             <HeaderIcon>
-              <IconGrid3x3 size={20} />
+              <IconGrid3x3 size={20} color="white" />
             </HeaderIcon>
           </div>
           <Tooltip label={tr.clickToShowChanInfo} position='bottom'>
             <div
-              className='text-nowrap *:text-nowrap font-semibold text-base cursor-pointer hover:underline'
+              className='text-nowrap *:text-nowrap text-white font-semibold text-base cursor-pointer hover:underline'
               onClick={() => { } /*  TODO: open a channel info model */}>
               <TextWithEmoji content={channel.name} />
             </div>
           </Tooltip>
           {channel.description && (
-            <>
-              <div className='h-5 mx-1 px-px bg-gray-300 dark:bg-gray-700' />
-              <Tooltip label='Click to show full description' position='bottom'>
-                <a
-                  className='min-w-0 cursor-pointer'
-                  onClick={() => { } /*  TODO: open a channel info model */}>
-                  <OverflowingText>
-                    <TextWithEmoji content={channel.description!.split('\n').shift() ?? ''} />
-                  </OverflowingText>
-                </a>
-              </Tooltip>
-            </>
+            <Tooltip label='Click to show full description' position='bottom'>
+              <a
+                className='min-w-0 cursor-pointer text-white'
+                onClick={() => { } /*  TODO: open a channel info model */}>
+                <OverflowingText>
+                  <TextWithEmoji content={channel.description!.split('\n').shift() ?? ''} />
+                </OverflowingText>
+              </a>
+            </Tooltip>
           )}
-        </>
+        </div>
       )}
 
-      {channel.direct && (
-        <>
-          <HeaderIcon>
-            <IconMail size={20} />
-          </HeaderIcon>
-          <TextWithEmoji content={channel.recipient?.username ?? ''} />
-          <UserStatus status={channel.recipient?.presence} size='8px' />
-        </>
-      )}
+      <div className='flex items-center justify-between gap-x-4 pr-3'>
+        {channel.direct && (
+          <div className='flex items-center'>
+            <HeaderIcon>
+              <IconMail size={28} color="white" />
+            </HeaderIcon>
+            <TextWithEmoji content={channel.recipient?.username ?? ''} />
+            <UserStatus status={channel.recipient?.presence} size='8px' />
+          </div>
+        )}
 
-      {channel.saved && (
-        <>
-          <HeaderIcon>
-            <IconNote />
-          </HeaderIcon>
-          <span>{tr.savedNotes}</span>
-        </>
-      )}
+        {channel.saved && (
+          <div className='flex items-center'>
+            <HeaderIcon>
+              <IconNote size={28} color="white" />
+            </HeaderIcon>
+            <span>{tr.savedNotes}</span>
+          </div>
+        )}
 
-      {/* Channel Settings */}
-      {(channel.group || channel.serverId) && channel.orPermission('ManageChannel', 'ManagePermissions') && (
-        <Tooltip label={tr.channelSettings}>
-          <ActionIcon
-            variant='subtle'
-            onClick={() => {
-              /* TODO: open channel settings */
-            }}>
-            <IconSettings size={20} />
-          </ActionIcon>
-        </Tooltip>
-      )}
+        {(channel.group || channel.serverId) && channel.orPermission('ManageChannel', 'ManagePermissions') &&
+          <Tooltip label={tr.channelSettings}>
+            <ActionIcon
+              variant='subtle'
+              onClick={() => {
+                /* TODO: open channel settings */
+              }}>
+              <IconSettings size={28} color="white" />
+            </ActionIcon>
+          </Tooltip>}
 
-      {/* Add members to group */}
-      {channel.group && (
-        <Tooltip label={tr.addFriendsToGrp} position='bottom'>
-          <ActionIcon
-            variant='subtle'
-            onClick={() => {
-              /* TODO: add the model */
-            }}>
-            <IconUserPlus size={20} />
-          </ActionIcon>
-        </Tooltip>
-      )}
+        {channel.group && (
+          <Tooltip label={tr.addFriendsToGrp} position='bottom'>
+            <ActionIcon
+              variant='subtle'
+              onClick={() => {
+                /* TODO: add the model */
+              }}>
+              <IconUserPlus size={28} color="white" />
+            </ActionIcon>
+          </Tooltip>
+        )}
 
-      {/* Pinned messages */}
-      {sidebarState && (
         <Tooltip label={tr.viewPinned} position='bottom'>
           <ActionIcon
             variant='subtle'
             onClick={() =>
-              setSidebarState?.(sidebarState?.state === 'pins' ? { state: 'default' } : { state: 'pins' })
+              setSidebarState(sidebarState.state === 'pins' ? { state: 'default' } : { state: 'pins' })
             }>
-            <IconPin size={20} />
+            <IconPin size={28} color="white" />
           </ActionIcon>
         </Tooltip>
-      )}
 
-      {/* View members */}
-
-      {sidebarState && !channel.saved && (
-        <Tooltip label='View members' position='bottom'>
+        {(channel.group || channel.text) && <Tooltip label='View members' position='bottom'>
           <ActionIcon
             variant='subtle'
             onClick={() => {
@@ -155,25 +129,15 @@ export function ChannelHeader({ channel, setSidebarState, sidebarState, tr }: Pr
                 setSidebarState?.({ state: 'default' })
               }
             }}>
-            <IconUsers size={20} />
+            <IconUsers size={28} color="white" />
           </ActionIcon>
-        </Tooltip>
-      )}
+        </Tooltip>}
+      </div>
 
-      {/* Search input */}
-      {sidebarState !== undefined && (
-        <TextInput
-          placeholder={tr.searchMessages}
-          value={searchValue}
-          onChange={(e) =>
-            e.currentTarget.value
-              ? setSidebarState?.({ state: 'search', query: e.currentTarget.value })
-              : setSidebarState?.({ state: 'default' })
-          }
-          className='w-60'
-          classNames={{
-            input: 'h-10 px-4 rounded-full bg-[var(--md-sys-color-surface-container-high)]',
-          }}
+      {sidebarState.state !== 'default' && (
+        <Keybind
+          keybind={KeybindAction.CLOSE_SIDEBAR}
+          onPressed={() => setSidebarState({ state: 'default' })}
         />
       )}
     </div>

@@ -11,7 +11,7 @@ interface OrderingState {
   orderedConversations: (client: Client) => Channel[]
 }
 
-const storeFn: StateCreator<OrderingState> = (set, get) => ({
+const storeFn: StateCreator<OrderingState, [["zustand/devtools", never]]> = (set, get) => ({
   servers: [],
 
   orderedServers: (client: Client) => {
@@ -33,7 +33,7 @@ const storeFn: StateCreator<OrderingState> = (set, get) => ({
   },
 
   setServerOrder: (ids: string[]) => {
-    set({ servers: ids })
+    set({ servers: ids }, undefined, "ordering/setServerOrder")
   },
 
   orderedConversations: (client: Client) => {
@@ -47,7 +47,4 @@ const storeFn: StateCreator<OrderingState> = (set, get) => ({
   },
 })
 
-export const useOrderingStore =
-  process.env.NODE_ENV === 'development'
-    ? create<OrderingState>()(devtools(storeFn, { name: 'Ordering Store', enabled: false }))
-    : create<OrderingState>()(storeFn)
+export const useOrderingStore = create<OrderingState>()(devtools(storeFn, { name: 'Ordering Store', enabled: false }))

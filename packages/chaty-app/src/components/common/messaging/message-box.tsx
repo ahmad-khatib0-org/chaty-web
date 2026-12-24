@@ -103,7 +103,7 @@ export const InlineIcon = ({
     wide: 'w-[62px]',
   }
 
-  return <div className={`shrink-0 flex items-end justify-center ${sizeClasses[size]}`}>{children}</div>
+  return <div className={`shrink-0 flex items-center justify-center ${sizeClasses[size]}`}>{children}</div>
 }
 
 export function MessageBox({
@@ -139,7 +139,7 @@ export function MessageBox({
   }, [])
 
   return (
-    <div className='grow shrink-0 flex gap-4 mb-4'>
+    <div className='flex items-center justify-center gap-4 mb-4'>
       <div
         ref={baseRef}
         className={`grow pr-4 py-2 rounded-t-(--borderRadius-xl) flex bg-(--md-sys-color-surface-container-high) text-(--md-sys-color-on-surface) ${hasActionsAppend ? 'rounded-b-(--borderRadius-md)' : 'rounded-b-(--borderRadius-xl)'}`}>

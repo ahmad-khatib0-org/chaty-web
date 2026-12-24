@@ -1,24 +1,15 @@
-import { useMemo } from "react"
-
 import { Channel, ChannelAgeRestricted } from "."
 import { ObjString } from "@/types/shared"
-import { useClient } from "@/context/client"
-import { useObservable, useSmartParams } from "@/lib/client"
+import { useChannelsStore } from "@/state"
 
 type Props = {
   tr: ObjString
 }
 
 export function ChannelContainer({ tr }: Props) {
-  const client = useClient()
-  const params = useSmartParams()
-  const channelsSize = useObservable(client.channels.getSize$(), 0)
+  const channel = useChannelsStore((state) => state.currentChannel)
 
-  const channel = useMemo(() => {
-    return client.channels.get(params.channelId ?? '')
-  }, [channelsSize])
-
-  if (!channel) return null
+  if (!channel) return <div className="h-12 bg-(--primary-color)" />
 
   return (
     <ChannelAgeRestricted
@@ -33,7 +24,7 @@ export function ChannelContainer({ tr }: Props) {
         chanNotAvailable: tr.chanNotAvailable,
         chanNotAvailableRegion: tr.chanNotAvailableRegion,
       }}>
-      <Channel tr={tr} channel={channel} />
+      <Channel tr={tr} />
     </ChannelAgeRestricted>
   )
 }

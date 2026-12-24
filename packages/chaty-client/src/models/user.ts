@@ -104,7 +104,7 @@ export class User {
    * URL to the user's default avatar
    */
   get defaultAvatarURL(): string {
-    return `${this.#collection.client.options.baseURL}/users/${this.id}/default_avatar`
+    return `${this.#collection.client.options.filesURL}/users/${this.id}/default_avatar`
   }
 
   /**

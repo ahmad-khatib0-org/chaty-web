@@ -1,5 +1,4 @@
+export * from './groups-create'
 export * from './groups-list'
 export * from './groups-list-item'
-export * from './groups-create'
-export * from './groups-sidebar'
-export * from './groups-top-bar'
+export * from './groups-wrapper'

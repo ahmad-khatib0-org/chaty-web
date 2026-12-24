@@ -39,7 +39,7 @@ interface UserInformation {
 export function userInformation(user?: User, member?: ServerMember): UserInformation {
   return {
     username: member?.nickname ?? user?.username ?? 'Unknown User',
-    avatar: member?.avatar?.createFileURL(),
+    avatar: user ? (user.avatarURL) : member?.avatar?.createFileURL(),
     colour: member?.roleColour,
     user,
     member,

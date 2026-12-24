@@ -45,6 +45,14 @@ function getTranslations(lang: string) {
     noMore: tr(lang, 'app.groups.no_more'),
     member: tr(lang, 'app.groups.member'),
     members: tr(lang, 'app.groups.members'),
+    clickToShowChanInfo: tr(lang, 'channels.click_to_show'),
+    startOfNotes: tr(lang, 'channels.start_of_notes'),
+    startOfConversation: tr(lang, 'channels.start_of_conversation'),
+    online: tr(lang, 'users.status.online'),
+    focus: tr(lang, 'users.status.focus'),
+    busy: tr(lang, 'users.status.busy'),
+    idle: tr(lang, 'users.status.idle'),
+    offline: tr(lang, 'users.status.invisible'),
   }
 }
 

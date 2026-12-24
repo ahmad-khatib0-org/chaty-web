@@ -92,7 +92,7 @@ export class Channel {
   }
 
   get group(): ChannelGroup | undefined {
-    return this.channel.group
+    return this.#collection.getUnderlyingObject(this.id).group
   }
 
   get text(): ChannelText | undefined {
@@ -194,7 +194,7 @@ export class Channel {
   }
 
   get name(): string {
-    return this.text ? this.text.name : this.group ? this.group.name : ''
+    return this.text?.name ?? this.group?.name ?? "no name"
   }
 
   /**
@@ -209,7 +209,7 @@ export class Channel {
    */
   get description(): string | undefined {
     const { text, group } = this
-    return text ? text.description : group ? group.description : undefined
+    return text?.description ?? group?.description ?? 'no description'
   }
 
   /**
