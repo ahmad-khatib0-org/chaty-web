@@ -17,26 +17,20 @@ import { useAppStore, useDraftsStore, useSettingsStore } from '@/state'
 import { debounce } from '@/lib/shared'
 import { humanFileSize, tr as trans } from '@/lib/client'
 import { Keybind, KeybindAction } from '@/lib/client/keybinds'
-import { ObjString } from '@/types/shared'
 
 interface Props {
-  tr: ObjString
-
-  /**
-   * Channel to compose for
-   */
+  /** Channel to compose for */
   channel: Channel
 
-  /**
-   * Notify parent component when a message is sent
-   */
+  /** Notify parent component when a message is sent */
   onMessageSend?: () => void
 }
 
 /**
  * Message composition engine
  */
-export function MessageComposition({ channel, onMessageSend, tr }: Props) {
+export function MessageComposition({ channel, onMessageSend }: Props) {
+  const tr = useAppStore((state) => state.translations)
   const {
     getDraft,
     setDraft,
@@ -237,7 +231,6 @@ export function MessageComposition({ channel, onMessageSend, tr }: Props) {
         return (
           <MessageReplyPreview
             key={reply.id}
-            tr={tr}
             message={msg}
             mention={reply.mention}
             toggle={() => toggleReplyMentionHandler(reply.id)}
@@ -248,7 +241,6 @@ export function MessageComposition({ channel, onMessageSend, tr }: Props) {
       })}
 
       <MessageBox
-        tr={tr}
         initialValue={initialValue}
         nodeReplacement={nodeReplacement}
         onSendMessage={() => sendMessage()}

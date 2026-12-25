@@ -1,0 +1,70 @@
+{
+  "trailingComma": "all",
+  "tabWidth": 2,
+  "endOfLine": "lf",
+  "semi": false,
+  "singleQuote": true,
+  "htmlWhitespaceSensitivity": "ignore",
+  "bracketSameLine": true,
+  "printWidth": 100,
+  "sortPackageJson": false,
+  "overrides": [
+    {
+      "files": ["*.{js,jsx,ts,tsx,mjs,mts,cts}"],
+      "options": {
+        "trailingComma": "es5",
+        "tabWidth": 2,
+        "endOfLine": "lf",
+        "semi": false,
+        "singleQuote": true,
+        "arrowParens": "always",
+        "bracketSpacing": true,
+        "embeddedLanguageFormatting": "auto",
+        "htmlWhitespaceSensitivity": "css",
+        "bracketSameLine": true,
+        "jsxSingleQuote": true,
+        "printWidth": 110,
+        "proseWrap": "preserve",
+        "quoteProps": "as-needed",
+        "useTabs": false,
+        "vueIndentScriptAndStyle": false
+      }
+    },
+    {
+      "files": ["*.vue"],
+      "options": {
+        "trailingComma": "all",
+        "tabWidth": 2,
+        "endOfLine": "lf",
+        "semi": false,
+        "singleQuote": true,
+        "htmlWhitespaceSensitivity": "ignore",
+        "bracketSameLine": true,
+        "printWidth": 100
+      }
+    }
+  ],
+  "associations": [
+    {
+      "files": ["*.{js,jsx,mjs,cjs}"],
+      "language": "javascript"
+    },
+    {
+      "files": ["*.{ts,mts,cts}"],
+      "language": "typescript"
+    },
+    {
+      "files": ["*.tsx"],
+      "language": "tsx"
+    },
+    {
+      "files": ["*.jsx"],
+      "language": "jsx"
+    },
+    {
+      "files": ["*.vue"],
+      "language": "vue"
+    }
+  ],
+  "ignorePatterns": ["/dist", "/coverage"]
+}

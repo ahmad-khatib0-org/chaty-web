@@ -4,83 +4,54 @@ import { IconBlocks } from '@tabler/icons-react'
 import { AutoCompleteSearchSpace } from '@/components/common'
 import { TextEditor } from '@/components/ui/text-editor'
 
-import { ObjString } from '@/types/shared'
+import { useAppStore } from '@/state'
 
 interface Props {
-  tr: ObjString
-  /**
-   * Initial content
-   */
+  /** Initial content */
   initialValue: readonly [string]
 
-  /**
-   * Node replacement
-   */
+  /** Node replacement */
   nodeReplacement?: readonly [string | '_focus']
 
-  /**
-   * Text content
-   */
+  /** Text content */
   content: string
 
-  /**
-   * Handle event to send message
-   */
+  /** Handle event to send message */
   onSendMessage: () => void
 
-  /**
-   * Handle event when user is typing
-   */
+  /** Handle event when user is typing */
   onTyping: () => void
 
-  /**
-   * Handle event when user wants to edit the last message in chat
-   */
+  /** Handle event when user wants to edit the last message in chat */
   onEditLastMessage: () => void
 
-  /**
-   * Update text content
+  /** Update text content
    * @param v New content
    */
   setContent: (v: string) => void
 
-  /**
-   * Actions to the left of the message box
-   */
+  /** Actions to the left of the message box */
   actionsStart: React.ReactNode
 
-  /**
-   * Actions to the right of the message box
-   */
+  /** Actions to the right of the message box */
   actionsEnd: React.ReactNode
 
-  /**
-   * Elements appended after the message box row
-   */
+  /** Elements appended after the message box row */
   actionsAppend: React.ReactNode
 
-  /**
-   * Whether there are elements appended after the message box row
-   */
+  /** Whether there are elements appended after the message box row */
   hasActionsAppend: boolean
 
-  /**
-   * Placeholder in message box
-   */
+  /** Placeholder in message box */
   placeholder: string
 
-  /**
-   * Whether sending messages is allowed
-   */
+  /** Whether sending messages is allowed */
   sendingAllowed: boolean
 
-  /**
-   * Auto complete config
-   */
+  /** Auto complete config */
   autoCompleteSearchSpace?: () => AutoCompleteSearchSpace
 
-  /**
-   * Update the current draft selection
+  /** Update the current draft selection
    *
    * @deprecated have to hook into ProseMirror instance now!
    */
@@ -107,7 +78,6 @@ export const InlineIcon = ({
 }
 
 export function MessageBox({
-  tr,
   content,
   onTyping,
   actionsEnd,
@@ -124,6 +94,7 @@ export function MessageBox({
   autoCompleteSearchSpace,
   updateDraftSelection,
 }: Props) {
+  const tr = useAppStore((state) => state.translations)
   const baseRef = useRef<HTMLDivElement>(null)
 
   // props.updateDraftSelection?.(

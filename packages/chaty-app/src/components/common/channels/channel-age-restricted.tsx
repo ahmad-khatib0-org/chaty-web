@@ -4,22 +4,13 @@ import { Loader } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { IconAlertTriangle } from '@tabler/icons-react'
 
-import { LAYOUT_SECTIONS, useLayoutStore } from '@/state'
+import { LAYOUT_SECTIONS, useAppStore, useLayoutStore } from '@/state'
 
 type Props = {
   enabled: boolean
   contentId: string
   contentName: string
   children: React.ReactNode
-  tr: {
-    confirmAge: string
-    enterChannel: string
-    back: string
-    matureChannel: string
-    chanNotAvailable: string
-    chanNotAvailableRegion: string
-    [key: string]: string
-  }
 }
 
 type GeoBlock = {
@@ -27,7 +18,8 @@ type GeoBlock = {
   isAgeRestrictedGeo: boolean
 }
 
-export function ChannelAgeRestricted({ enabled, children, contentId, contentName, tr }: Props) {
+export function ChannelAgeRestricted({ enabled, children, contentId, contentName }: Props) {
+  const tr = useAppStore((state) => state.translations)
   const navigate = useRouter()
   const [confirmed, setConfirmed] = useState(false)
   const [allowed, setAllowed] = useState(false)

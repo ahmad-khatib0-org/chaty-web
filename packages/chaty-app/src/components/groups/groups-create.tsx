@@ -17,7 +17,7 @@ type Props = {
   tr: ObjString
 }
 
-function GroupsCreate({ tr }: Props) {
+export function GroupsCreate({ tr }: Props) {
   const info = useAppStore((state) => state.clientInfo)
   const [isOpen, setIsOpen] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -102,5 +102,3 @@ function GroupsCreate({ tr }: Props) {
     </>
   )
 }
-
-export default GroupsCreate

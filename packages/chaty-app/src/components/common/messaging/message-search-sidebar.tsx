@@ -7,15 +7,15 @@ import { AppError } from '@chaty-app/proto/web-plain/shared/v1/error'
 import { Channel, Message as MessageType } from 'chaty-client/models'
 
 import { Message } from '@/components/common/messaging'
-import { ObjString } from '@/types/shared'
+import { useAppStore } from '@/state'
 
 interface Props {
   channel: Channel
   query: MessagesGetRequest
-  tr: ObjString
 }
 
-export function MessageSearchSidebar({ channel, query, tr }: Props) {
+export function MessageSearchSidebar({ channel, query }: Props) {
+  const tr = useAppStore((state) => state.translations)
   const [sort, setSort] = useState(MessageSort.MESSAGE_SORT_LATEST)
 
   const queryResult = useQuery({
@@ -64,7 +64,7 @@ export function MessageSearchSidebar({ channel, query, tr }: Props) {
             }
             return (
               <a key={message.id} href={``} className='no-underline'>
-                <Message message={message} isLink tr={tr} />
+                <Message message={message} isLink />
               </a>
             )
           })}

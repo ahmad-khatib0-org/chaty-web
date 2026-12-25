@@ -1,15 +1,18 @@
-import { Channel, ChannelType } from 'chaty-client/models'
+import { ChannelType } from 'chaty-client/models'
 
-interface Props {
-  startOfConversation: string
-  startOfNotes: string
-  channel: Channel
-}
+import { useAppStore, useChannelsStore } from '@/state'
+
+interface Props {}
 
 /**
  * Mark the beginning of a conversation
  */
-export function ConversationStart({ startOfNotes, startOfConversation, channel }: Props) {
+export function ConversationStart({}: Props) {
+  const channel = useChannelsStore((state) => state.currentChannel)
+  const tr = useAppStore((state) => state.translations)
+
+  if (!channel) return null
+
   return (
     <div className='select-none flex flex-col mt-12 ms-4'>
       {channel.type !== ChannelType.SavedMessages && (
@@ -23,7 +26,9 @@ export function ConversationStart({ startOfNotes, startOfConversation, channel }
                 : ''}
         </h1>
       )}
-      <h2 className='mt-6'>{channel.type === ChannelType.SavedMessages ? startOfNotes : startOfConversation}</h2>
+      <h2 className='mt-6'>
+        {channel.type === ChannelType.SavedMessages ? tr.startOfNotes : tr.startOfConversation}
+      </h2>
     </div>
   )
 }

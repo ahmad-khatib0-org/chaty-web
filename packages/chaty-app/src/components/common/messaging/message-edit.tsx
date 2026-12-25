@@ -9,9 +9,10 @@ import { useSearchSpace } from '@/components/common/autocomplete'
 import { useClient } from '@/context/client'
 import { useDraftsStore } from '@/state'
 import { KeybindAction, useKeybind } from '@/lib/client/keybinds'
-import { ObjString } from '@/types/shared'
+import { useAppStore } from '@/state'
 
-export function MessageEdit({ message, tr }: { message: Message; tr: ObjString }) {
+export function MessageEdit({ message }: { message: Message }) {
+  const tr = useAppStore((state) => state.translations)
   const client = useClient()
   const { editingMessageContent, setEditingMessageContent, setEditingMessage, setNodeReplacement } =
     useDraftsStore()

@@ -15,9 +15,9 @@ import { useClient } from '@/context/client'
 
 type Item =
   | /**
-   * Server header
-   */
-  { t: 0; server: Server }
+     * Server header
+     */
+    { t: 0; server: Server }
   /**
    * Spacing element
    */

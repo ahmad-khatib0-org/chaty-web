@@ -6,12 +6,19 @@ import { Spoiler } from '@/components/ui'
 import { SizedContent } from '@/components/ui/sized-content'
 import { FileInfo, TextFile } from '.'
 
-import { ObjString } from '@/types/shared'
+import { useAppStore } from '@/state'
+
+interface Props {
+  file: File
+  message?: Message
+}
 
 /**
  * Render a given list of files
  */
-export function Attachment({ file, message, tr }: { file: File; message?: Message; tr: ObjString }) {
+export function Attachment({ file, message }: Props) {
+  const tr = useAppStore((state) => state.translations)
+
   if (file.contentType === 'image') {
     const meta = file.metadata?.image
     return (
@@ -23,7 +30,7 @@ export function Attachment({ file, message, tr }: { file: File; message?: Messag
           fill
           className='cursor-pointer'
           sizes='100%'
-          onClick={() => { } /* TODO: open a model **/}
+          onClick={() => {} /* TODO: open a model **/}
         />
       </SizedContent>
     )

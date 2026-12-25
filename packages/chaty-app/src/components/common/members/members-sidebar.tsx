@@ -11,22 +11,12 @@ import { GroupMembersSidebar, ServerMemberSidebar } from '.'
 interface Props {
   channel: Channel
   scrollTargetElement: HTMLDivElement
-  tr: {
-    membersOnline: string
-    members: string
-    online: string
-    busy: string
-    focus: string
-    idle: string
-    offline: string
-  }
 }
 
-// TODO: handle fetching error
-export function MembersSidebar({ channel, tr, scrollTargetElement }: Props) {
+export function MembersSidebar({ channel, scrollTargetElement }: Props) {
   const client = useClient()
   const [loading, setLoading] = useState(false)
-  const [err, setErr] = useState('')
+  const [err, setErr] = useState('') // TODO: handle fetching error
   const setFetchedIDs = useChannelsStore((state) => state.setFetchedChannelsMembersOrGroupsIDS)
   const fetchedIDs = useChannelsStore((state) => state.fetchedChannelsMembersOrGroupsIDS)
 
@@ -71,7 +61,6 @@ export function MembersSidebar({ channel, tr, scrollTargetElement }: Props) {
     } finally {
       setLoading(false)
     }
-
   }
 
   useEffect(() => {
@@ -80,17 +69,19 @@ export function MembersSidebar({ channel, tr, scrollTargetElement }: Props) {
 
   if (!channel.group && !channel.text) return null
 
-  if (loading) return <Loader
-    color="white"
-    style={{ width: '100%' }}
-    className='flex! items-center justify-center pr-4 w-(--layout-width-channel-sidebar) min-h-full h-full overflow-y-scroll bg-(--primary-color)'
-  />
+  if (loading)
+    return (
+      <Loader
+        color='white'
+        style={{ width: '100%' }}
+        className='flex! items-center justify-center pr-4 w-(--layout-width-channel-sidebar) min-h-full h-full overflow-y-scroll bg-(--primary-color)'
+      />
+    )
 
   if (channel.group) {
-    return <GroupMembersSidebar channel={channel} tr={tr} scrollTargetElement={scrollTargetElement} />
+    return <GroupMembersSidebar channel={channel} scrollTargetElement={scrollTargetElement} />
   }
   if (channel.text) {
-    return <ServerMemberSidebar channel={channel} tr={tr} scrollTargetElement={scrollTargetElement} />
+    return <ServerMemberSidebar channel={channel} scrollTargetElement={scrollTargetElement} />
   }
 }
-

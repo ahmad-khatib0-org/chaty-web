@@ -7,19 +7,11 @@ import { ServerMember, Channel } from 'chaty-client/models'
 import { UserStatus } from '@/components/ui'
 import { useClient } from '@/context/client'
 import { Member } from './member'
+import { useAppStore } from '@/state'
 
 interface Props {
   channel: Channel
   scrollTargetElement: HTMLDivElement
-  tr: {
-    membersOnline: string
-    members: string
-    online: string
-    busy: string
-    focus: string
-    idle: string
-    offline: string
-  }
 }
 
 /**
@@ -27,7 +19,8 @@ interface Props {
  */
 const IGNORE_ALL = []
 
-export function ServerMemberSidebar({ channel, tr, scrollTargetElement }: Props) {
+export function ServerMemberSidebar({ channel, scrollTargetElement }: Props) {
+  const tr = useAppStore((state) => state.translations)
   const client = useClient()
   const containerRef = useRef<HTMLDivElement>(scrollTargetElement)
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
@@ -156,7 +149,7 @@ export function ServerMemberSidebar({ channel, tr, scrollTargetElement }: Props)
             {item.name} – {item.count}
           </div>
         ) : (
-          <Member member={item.member} tr={tr} />
+          <Member member={item.member} />
         )}
       </div>
     )

@@ -21,15 +21,13 @@ interface Props {
    */
   dismiss: () => void
 
-  tr: {
-    jumpToBeginning: string
-  }
 }
 
 /**
  * Component indicating to user there were new messages in chat
  */
-export function NewMessages({ lastId, jumpBack, dismiss, tr }: Props) {
+export function NewMessages({ lastId, jumpBack, dismiss }: Props) {
+  const tr = useAppStore((state) => state.translations)
   const { languageSymbol } = useAppStore((state) => state.clientInfo)
   function onCancel(e: React.MouseEvent) {
     e.stopPropagation()

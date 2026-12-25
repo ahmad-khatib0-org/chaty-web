@@ -1,15 +1,10 @@
-import { ObjString } from '@/types/shared'
 import { ChannelContainer, ChannelFetcher } from '.'
 
-interface Props {
-  tr: ObjString
-}
-
-export function ChannelWrapper({ tr }: Props) {
+export function ChannelWrapper() {
   return (
     <>
-      <ChannelFetcher tryAgainMsg="Please try again" />
-      <ChannelContainer tr={tr} />
+      <ChannelFetcher tryAgainMsg='Please try again' />
+      <ChannelContainer />
     </>
   )
 }

@@ -102,8 +102,8 @@ function AppSidebar({ tr, email }: Props) {
             <Link
               href='/settings'
               className={`flex items-center gap-3 px-4 py-3 transition-colors font-medium ${isActive('/settings')
-                  ? 'bg-white text-gray-900'
-                  : 'text-white hover:bg-white hover:text-gray-900'
+                ? 'bg-white text-gray-900'
+                : 'text-white hover:bg-white hover:text-gray-900'
                 }`}
               style={{ width: '100%', display: 'flex' }}>
               <IconSettings size={20} className='shrink-0' />

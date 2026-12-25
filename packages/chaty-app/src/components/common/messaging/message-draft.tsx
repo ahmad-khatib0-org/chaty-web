@@ -11,25 +11,19 @@ import { MessageContainer, MessageReply } from '@/components/common/messaging'
 import { userInformation } from '@/context'
 import { useClient, useUser } from '@/context/client'
 import { UnsentMessage, useDraftsStore, useSettingsStore } from '@/state'
+import { useAppStore } from '@/state'
 
 interface Props {
   draft: UnsentMessage
   channel: Channel
   tail?: boolean
-  tr: {
-    sending: string
-    failedToSend: string
-    unsentMsg: string
-    cancelMessage: string
-    retrySending: string
-    deleteMessage: string
-  }
 }
 
 /**
  * Unsent message preview
  */
-export function DraftMessage({ draft, channel, tail, tr }: Props) {
+export function DraftMessage({ draft, channel, tail }: Props) {
+  const tr = useAppStore((state) => state.translations)
   const user = useUser()
   const client = useClient()
   const { getFile } = useDraftsStore()
@@ -51,7 +45,7 @@ export function DraftMessage({ draft, channel, tail, tr }: Props) {
       username={<ColouredText>{userInfo().username}</ColouredText>}
       header={draft.replies?.map((reply) => (
         <MessageReply
-          tr={{}}
+          
           key={reply.id}
           message={client.messages.get(reply.id)}
           mention={reply.mention}

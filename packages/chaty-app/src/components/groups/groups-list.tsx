@@ -5,19 +5,16 @@ import { Tooltip, Loader } from '@mantine/core'
 import { useInView } from 'react-intersection-observer'
 
 import { GroupsListItem as GroupsListItemType } from '@chaty-app/proto/web/service/v1/groups_pb'
-import GroupsCreate from '@/components/groups/groups-create'
-import GroupsListItem from '@/components/groups/groups-list-item'
-import { ObjString } from '@/types/shared'
+import { GroupsCreate, GroupsListItem } from '@/components/groups'
 import { grpcClient, handleGrpcErr } from '@/lib/client'
 import { useAppStore } from '@/state'
 
-type Props = {
-  tr: ObjString
-}
+type Props = {}
 
 const FETCH_LIMIT = 10
 
-export function GroupsList({ tr }: Props) {
+export function GroupsList({}: Props) {
+  const tr = useAppStore((state) => state.translations)
   const info = useAppStore((state) => state.clientInfo)
 
   const [groups, setGroups] = useState<GroupsListItemType[]>([])
@@ -147,4 +144,3 @@ export function GroupsList({ tr }: Props) {
     </div>
   )
 }
-

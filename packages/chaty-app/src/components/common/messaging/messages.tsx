@@ -5,94 +5,78 @@ import { MessageSort } from '@chaty-app/proto/web/service/v1/messages_pb'
 import { Channel, Message as MessageType } from 'chaty-client/models'
 
 import { ListView } from '@/components/app'
-import { useMessageCache, Message, JumpToBottom, MessageBlocked, MessageDivider } from '@/components/common/messaging'
+import {
+  useMessageCache,
+  Message,
+  JumpToBottom,
+  MessageBlocked,
+  MessageDivider,
+} from '@/components/common/messaging'
 import { ConversationStart } from '@/components/common/channels'
 
 import { State, useClient, useLifecycle } from '@/context/client'
-import { useDraftsStore } from '@/state'
-import { ObjString } from '@/types/shared'
+import { useDraftsStore, useAppStore } from '@/state'
 import { grpcClient } from '@/lib/client'
 
 const DEFAULT_FETCH_LIMIT = 50
 
 type ListEntry =
   | // Message
-  {
-    t: 0
-    message: MessageType
-    tail: boolean
-    highlight: boolean
-  }
+    {
+      t: 0
+      message: MessageType
+      tail: boolean
+      highlight: boolean
+    }
   // Message Divider
   | {
-    t: 1
-    date?: string
-    unread?: boolean
-  }
+      t: 1
+      date?: string
+      unread?: boolean
+    }
   // Blocked messages
   | {
-    t: 2
-    count: number
-  }
+      t: 2
+      count: number
+    }
 
 type Props = {
-  tr: ObjString
-
-  /**
-   * Channel to fetch messages from
-   */
+  /** Channel to fetch messages from */
   channel: Channel
 
-  /**
-   * Limit to number of messages to fetch at a time
-   */
+  /** Limit to number of messages to fetch at a time */
   fetchLimit?: number
 
-  /**
-   * Limit to number of messages to display at one time
-   */
+  /** Limit to number of messages to display at one time */
   limit?: number
 
-  /**
-   * Pending messages to render at the end of the list
-   */
+  /** Pending messages to render at the end of the list */
   pendingMessages?: (props: { tail: boolean; ids: string[] }) => ReactNode
 
-  /**
-   * Display typing indicator instead of padding
-   */
+  /** Display typing indicator instead of padding */
   typingIndicator?: ReactNode
 
-  /**
-   * Highlighted message id
-   */
+  /** Highlighted message id */
   highlightedMessageId: string | undefined
 
-  /**
-   * Last read message id
-   */
+  /** Last read message id */
   lastReadId: string | undefined
 
-  /**
-   * Clear the highlighted message
-   */
+  /** Clear the highlighted message */
   clearHighlightedMessage: () => void
 
-  /**
-   * Bind the initial messages function to the parent component
+  /** Bind the initial messages function to the parent component
    * @param fn Function
    */
   jumpToBottomRef?: (fn: (nearby?: string) => void) => void
 
-  /**
-   * Bind the atEnd signal to the parent component
+  /** Bind the atEnd signal to the parent component
    * @param fn Function
    */
   atEndRef?: (fn: () => boolean) => void
 }
 
 export function Messages({
-  tr,
   channel,
   fetchLimit,
   limit,
@@ -104,6 +88,7 @@ export function Messages({
   jumpToBottomRef,
   atEndRef,
 }: Props) {
+  const tr = useAppStore((state) => state.translations)
   const cache = useMessageCache()
   const client = useClient()
   const { lifecycle } = useLifecycle()
@@ -113,39 +98,29 @@ export function Messages({
   const [messages, setMessages] = useState<MessageType[]>([])
   const [atStart, setAtStart] = useState(false)
   const [atEnd, setAtEnd] = useState(false)
-  /**
-   * The current direction of fetching
-   */
+  /** The current direction of fetching */
   const [fetching, setFetching] = useState<'initial' | 'upwards' | 'downwards' | 'jump_end' | 'jump_msg'>()
 
-  /**
-   * Whether the current fetch has failed
-   */
+  /** Whether the current fetch has failed */
   const [failure, setFailure] = useState(false)
 
-  /**
-   * Collect messages during fetches
+  /** Collect messages during fetches
    *
    * The new message handler should write into this if it
    * is defined as opposed to appending to messages[] list
    */
   let collectedMessages: MessageType[] | undefined
 
-  /**
-   * Pre-empt the current fetch (cancels any ongoing fetch)
-   */
+  /** Pre-empt the current fetch (cancels any ongoing fetch) */
   let preemptFetch: () => void | undefined
 
-  /**
-   * Reference for the list container so we can scroll to elements
-   */
+  /** Reference for the list container so we can scroll to elements */
   let listRef = useRef<HTMLDivElement>(null)
 
   // We need to cache created objects to prevent needless re-rendering
   const objectCache = new Map()
 
-  /**
-   * Whether we can fetch
+  /** Whether we can fetch
    * @returns Boolean
    */
   function canFetch() {
@@ -158,8 +133,7 @@ export function Messages({
     preemptFetch?.()
   }
 
-  /**
-   * Helper for checking if we've been pre-empted
+  /** Helper for checking if we've been pre-empted
    * @returns Function to check if we have been pre-empted
    */
   function newPreempted() {
@@ -171,16 +145,14 @@ export function Messages({
     return () => preempted
   }
 
-  /**
-   * Safely update messages by applying consistency checks
+  /** Safely update messages by applying consistency checks
    * @param messagesArr Array of message arrays
    */
   function setMessagesSafely(...messagesArray: MessageType[][]) {
     setMessages(messagesArray.flat().toSorted((a, b) => b.id.localeCompare(a.id)))
   }
 
-  /**
-   * Initial load subroutine
+  /** Initial load subroutine
    * @param nearby Message we should load around (and then scroll to)
    */
   async function caseInitialLoad(nearby?: string) {
@@ -331,8 +303,7 @@ export function Messages({
     }
   }
 
-  /**
-   * Fetch downwards from current position
+  /** Fetch downwards from current position
    * @param reposition Callback for ListView
    */
   async function caseFetchDownwards(reposition: (cb: () => void) => void) {
@@ -391,12 +362,9 @@ export function Messages({
     }
   }
 
-  /**
-   * Jump to the present messages
-   */
+  /** Jump to the present messages */
   async function caseJumpToBottom() {
-    /**
-     * Helper function to find the closest parent scroll container
+    /** Helper function to find the closest parent scroll container
      * @param el Element
      * @returns Element
      */
@@ -460,14 +428,11 @@ export function Messages({
     }
   }
 
-  /**
-   * Jump to a given message
+  /** Jump to a given message
    * @param messageId Message Id
    */
   async function caseJumpToMessage(messageId: string) {
-    /**
-     * Scroll to the nearest message (to the id) in history
-     */
+    /** Scroll to the nearest message (to the id) in history */
     const scrollToNearestMessage = () => {
       const index = messagesWithTail.findIndex((entry) => entry.t === 0 && entry.message.id === messageId)
       listRef.current?.children[index + (atStart ? 1 : 0)].scrollIntoView({
@@ -486,7 +451,10 @@ export function Messages({
 
     const preempted = newPreempted()
 
-    const { response } = (await grpcClient().messagesGet({ limit: fetchLimit ? BigInt(fetchLimit) : undefined, nearby: messageId }))
+    const { response } = await grpcClient().messagesGet({
+      limit: fetchLimit ? BigInt(fetchLimit) : undefined,
+      nearby: messageId,
+    })
     let result: MessageType[] = []
 
     if (response.case === 'error') {
@@ -509,7 +477,6 @@ export function Messages({
       scrollToNearestMessage()
       setFetching(undefined)
     })
-
   }
 
   const messagesWithTail = useMemo(() => {
@@ -622,33 +589,27 @@ export function Messages({
     return [...messagesWithTail].reverse()
   }, [messages, lastReadId])
 
-  /**
-   * Jump to the bottom of the chat
-   */
+  /** Jump to the bottom of the chat */
   function jumpToBottom() {
     caseJumpToBottom()
     if (highlightedMessageId) clearHighlightedMessage()
   }
 
-  /**
-   * Handle incoming messages
+  /** Handle incoming messages
    * @param message Message object
    */
   function onMessage(message: MessageType) {
     if (message.channelId === channel.id && atEnd) setMessages([message, ...messages])
   }
 
-  /**
-   * Handle deleted messages
-   */
+  /** Handle deleted messages */
   function onMessageDelete(message: { id: string; channelId: string }) {
     if (message.channelId === channel.id && messages.find((msg) => msg.id === message.id)) {
       setMessages((messages) => messages.filter((msg) => msg.id !== message.id))
     }
   }
 
-  /**
-   * Check whether to trail the currently pending messages
+  /** Check whether to trail the currently pending messages
    * @returns Whether to trail pending message
    */
   function pendingMessageIsTrailing() {
@@ -672,8 +633,7 @@ export function Messages({
     }
   })
 
-  /**
-   * Message ids
+  /** Message ids
    * @returns List of message ids
    */
   function sentMessageIdempotency() {
@@ -685,7 +645,6 @@ export function Messages({
       <>
         {entry.t === 0 && (
           <Message
-            tr={tr}
             message={entry.message}
             highlight={entry.message.id === highlightedMessageId}
             editing={entry.message.id === editingMessageId}></Message>
@@ -716,9 +675,7 @@ export function Messages({
     }
   }, [])
 
-  /**
-   * Fetch messages on channel mount
-   */
+  /** Fetch messages on channel mount */
   useEffect(() => {
     caseInitialLoad(highlightedMessageId)
 
@@ -729,9 +686,7 @@ export function Messages({
     }
   }, [channel])
 
-  /**
-   * Jump to highlighted message
-   */
+  /** Jump to highlighted message */
   useEffect(() => {
     // Jump only if messages are loaded
     if (highlightedMessageId && messages) caseJumpToMessage(highlightedMessageId)
@@ -747,13 +702,7 @@ export function Messages({
     <>
       <ListView offsetTop={48} fetchTop={caseFetchUpwards} fetchBottom={caseFetchDownwards}>
         <div ref={listRef}>
-          {atStart && (
-            <ConversationStart
-              channel={channel}
-              startOfNotes={tr.startOfNotes}
-              startOfConversation={tr.startOfConversation}
-            />
-          )}
+          {atStart && <ConversationStart />}
           {messagesWithTail.map((msg) => (
             <Entry {...msg} />
           ))}
@@ -779,4 +728,3 @@ export function Messages({
     </>
   )
 }
-

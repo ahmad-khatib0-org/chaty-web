@@ -1,4 +1,5 @@
 export * from './unicode-emoji'
+export * from './text-with-emoji'
 export * from './utils'
 export * from './emoji'
 export * from './custom-emoji'

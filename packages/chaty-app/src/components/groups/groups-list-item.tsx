@@ -11,7 +11,7 @@ type Props = {
   tr: ObjString
 }
 
-function GroupsListItem({ item, tr }: Props) {
+export function GroupsListItem({ item, tr }: Props) {
   const group = item.group
   const router = useRouter()
   const setCurrentGroup = useGroupsStore((state) => state.setCurrentGroup)
@@ -55,5 +55,3 @@ function GroupsListItem({ item, tr }: Props) {
     </div>
   )
 }
-
-export default GroupsListItem

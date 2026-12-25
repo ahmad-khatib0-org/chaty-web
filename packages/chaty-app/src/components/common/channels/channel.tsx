@@ -11,26 +11,21 @@ import { VoiceChannelCallCardMount } from '@/components/common/messaging/voice'
 import { useSmartParams } from '@/lib/client'
 import { useClient } from '@/context/client'
 import { KeybindAction, useKeybind } from '@/lib/client/keybinds'
-import { ObjString } from '@/types/shared'
 import { useChannelsStore } from '@/state'
-
-type Props = {
-  tr: ObjString
-}
 
 export type SidebarState =
   | {
-    state: 'search'
-    query: string
-  }
+      state: 'search'
+      query: string
+    }
   | {
-    state: 'pins'
-  }
+      state: 'pins'
+    }
   | {
-    state: 'default'
-  }
+      state: 'default'
+    }
 
-export function Channel({ tr }: Props) {
+export function Channel() {
   const router = useRouter()
   const [lastId, setLastId] = useState<undefined | string>()
   // Get a reference to the message box's load latest function
@@ -95,16 +90,7 @@ export function Channel({ tr }: Props) {
 
   return (
     <div>
-      <ChannelHeader
-        tr={{
-          addFriendsToGrp: tr.addFriendsToGrp,
-          channelSettings: tr.channelSettings,
-          clickToShowChanInfo: tr.clickToShowChanInfo,
-          savedNotes: tr.savedNotes,
-          searchMessages: tr.searchMessages,
-          viewPinned: tr.viewPinned,
-        }}
-      />
+      <ChannelHeader />
       <main className={`${main()} min-h-[calc(100vh-4rem)]`}>
         {channel.isVoice && <VoiceChannelCallCardMount channel={channel} />}
         {!channel.isVoice && (
@@ -113,7 +99,6 @@ export function Channel({ tr }: Props) {
               lastId={lastId}
               jumpBack={() => (lastId ? router.push(lastId) : null)}
               dismiss={() => setLastId(undefined)}
-              tr={{ jumpToBeginning: tr.jumpToBeginning }}
             />
           </div>
         )}
@@ -122,16 +107,15 @@ export function Channel({ tr }: Props) {
           limit={150}
           lastReadId={lastId}
           pendingMessages={(props) => (
-            <MessagesDraft tr={tr} tail={props.tail} sentIds={props.ids} channel={channel} />
+            <MessagesDraft tail={props.tail} sentIds={props.ids} channel={channel} />
           )}
-          typingIndicator={<TypingIndicator users={channel.typing} ownId={client.user?.id ?? ''} tr={tr} />}
+          typingIndicator={<TypingIndicator users={channel.typing} ownId={client.user?.id ?? ''} />}
           highlightedMessageId={highlightMessageId()}
           clearHighlightedMessage={() => router.back()}
           atEndRef={(ref) => (atEndRef.current = ref)}
           jumpToBottomRef={(ref) => (jumpToBottomRef.current = ref)}
-          tr={tr}
         />
-        <MessageComposition tr={tr} channel={channel} onMessageSend={() => jumpToBottomRef.current?.()} />
+        <MessageComposition channel={channel} onMessageSend={() => jumpToBottomRef.current?.()} />
       </main>
     </div>
   )

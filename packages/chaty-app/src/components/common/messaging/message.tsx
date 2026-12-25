@@ -5,12 +5,18 @@ import { decodeTime } from 'ulid'
 import { Message as MessageType, WebsiteEmbed } from 'chaty-client/models'
 
 import { Avatar, BreakText, ColouredText } from '@/components/ui'
-import { SystemMessage, SystemMessageIcon, MessageReply, MessageContainer, MessageEdit } from '@/components/common/messaging'
+import {
+  SystemMessage,
+  SystemMessageIcon,
+  MessageReply,
+  MessageContainer,
+  MessageEdit,
+} from '@/components/common/messaging'
 import { Attachment, Embed, Reactions } from '@/components/common/messaging/elements'
 import { Markdown } from '@/components/markdown'
 
-import { ObjString } from '@/types/shared'
 import { useClient } from '@/context/client'
+import { useAppStore } from '@/state'
 
 /**
  * Regex for matching URLs
@@ -18,35 +24,24 @@ import { useClient } from '@/context/client'
 const RE_URL = /[(http(s)?)://(www.)?a-zA-Z0-9@:%._+~#=]{2,256}\.[a-z]{2,6}\b([-a-zA-Z0-9@:%_+.~#?&//=]*)/
 
 interface Props {
-  tr: ObjString
-
-  /**
-   * Message
-   */
+  /** Message */
   message: MessageType
 
-  /**
-   * Whether this is the tail of another message
-   */
+  /** Whether this is the tail of another message */
   tail?: boolean
 
-  /**
-   * Whether to highlight this message
-   */
+  /** Whether to highlight this message */
   highlight?: boolean
 
-  /**
-   * Whether to replace content with editor
-   */
+  /** Whether to replace content with editor */
   editing?: boolean
 
-  /**
-   * Whether this message is a link
-   */
+  /** Whether this message is a link */
   isLink?: boolean
 }
 
-export function Message({ tr, highlight, tail, editing, message, isLink }: Props) {
+export function Message({ highlight, tail, editing, message, isLink }: Props) {
+  const tr = useAppStore((state) => state.translations)
   const client = useClient()
 
   /**
@@ -60,27 +55,6 @@ export function Message({ tr, highlight, tail, editing, message, isLink }: Props
       !!message.content &&
       !message.content.replace(RE_URL, '').length
     )
-  }
-
-  function getSystemMessageTr() {
-    return {
-      user_added: tr.userAdded,
-      user_remove: tr.userRemove,
-      user_left_group: tr.userLeftGroup,
-      user_left_server: tr.userLeftServer,
-      user_kicked: tr.userKicked,
-      user_banned: tr.userBanned,
-      user_joined: tr.userJoined,
-      channel_renamed: tr.channelRenamed,
-      channel_description_changed: tr.channelDescriptionChanged,
-      channel_icon_changed: tr.channelIconChanged,
-      channel_ownership_changed: tr.channelOwnershipChanged,
-      message_pinned: tr.messagePinned,
-      message_unpinned: tr.messageUnpinned,
-      call_started: tr.callStarted,
-      call_started_with_duration: tr.callStartedWithDuration,
-      call_duration: tr.callDuration,
-    }
   }
 
   return (
@@ -105,8 +79,8 @@ export function Message({ tr, highlight, tail, editing, message, isLink }: Props
       compact={!!message.system /* TODO: add settings.compact_mode ? ... */}
       header={
         <>
-          {message.replyIds.map((id) => (
-            <MessageReply message={message} tr={{}} />
+          {message.replyIds.map((_id) => (
+            <MessageReply message={message} />
           ))}
         </>
       }
@@ -172,10 +146,10 @@ export function Message({ tr, highlight, tail, editing, message, isLink }: Props
           isServer={!!message.server}
           menuGenerator={() => <></>}
           params={{}}
-          tr={getSystemMessageTr()}
         />
       )}
-      {editing && <MessageEdit message={message} tr={{}} />}
+      {editing && <MessageEdit message={message} />}
+
       {message.content && !isOnlyGIF() && (
         <BreakText>
           <Markdown content={message.content} />
@@ -184,19 +158,19 @@ export function Message({ tr, highlight, tail, editing, message, isLink }: Props
       {message.attachments && (
         <>
           {message.attachments.map((att) => (
-            <Attachment message={message} file={att} tr={tr} />
+            <Attachment message={message} file={att} />
           ))}
         </>
       )}
       {message.embeds.map((embed) => (
-        <Embed embed={embed} tr={tr} />
+        <Embed embed={embed} />
       ))}
       <Reactions
         reactions={message.username as never as Map<string, Set<string>>}
         interactions={message.interactions}
         userId={client.user?.id}
-        addReaction={() => { }}
-        removeReaction={() => { }}
+        addReaction={() => {}}
+        removeReaction={() => {}}
         sendGIF={(content) => {
           /* TODO: handle sent gif: sendMessage({ content, replies: [{ id: message.id, mention: true }] }) */
         }}

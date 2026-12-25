@@ -1,4 +1,5 @@
 import emojiRegex from 'emoji-regex'
+
 import { EmojiBase } from './emoji'
 import { toCodepoint } from './utils'
 

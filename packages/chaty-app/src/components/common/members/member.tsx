@@ -1,26 +1,14 @@
-import { Tooltip } from '@mantine/core';
+import { Tooltip } from '@mantine/core'
 
-import { Channel, ServerMember, User } from 'chaty-client/models'
+import { ServerMember, User } from 'chaty-client/models'
 
-import { TextWithEmoji } from '@/components/markdown/emoji/text-with-emoji';
-import { Avatar } from '@/components/ui';
-import { userInformation } from '@/context';
+import { TextWithEmoji } from '@/components/markdown/emoji/text-with-emoji'
+import { Avatar } from '@/components/ui'
+import { userInformation } from '@/context'
+import { useAppStore } from '@/state'
 
-interface Props {
-  channel: Channel
-  scrollTargetElement: HTMLDivElement
-  tr: {
-    membersOnline: string
-    members: string
-    online: string
-    busy: string
-    focus: string
-    idle: string
-    offline: string
-  }
-}
-
-export function Member({ user, member, tr }: { user?: User; member?: ServerMember; tr: Props['tr'] }) {
+export function Member({ user, member }: { user?: User; member?: ServerMember }) {
+  const tr = useAppStore((state) => state.translations)
   const userInfo = userInformation((user ?? member?.user)!, member)
   const presence = (user ?? member?.user)?.presence
 
@@ -54,11 +42,12 @@ export function Member({ user, member, tr }: { user?: User; member?: ServerMembe
         </div>
 
         <div className='flex flex-col justify-center h-full min-w-0 flex-1'>
-          <div className='truncate text-sm font-medium text-white text-(--md-sys-color-on-surface)'>
-            {userInfo.username}
-          </div>
+          <div className='truncate text-sm font-medium text-white'>{userInfo.username}</div>
           {presence && (
-            <Tooltip className='text-white' label={<TextWithEmoji content={getStatusText()} />} position='top-start'>
+            <Tooltip
+              className='text-white'
+              label={<TextWithEmoji content={getStatusText()} />}
+              position='top-start'>
               <div className='truncate text-xs text-(--md-sys-color-on-surface-variant)'>
                 <TextWithEmoji content={getStatusText()} />
               </div>

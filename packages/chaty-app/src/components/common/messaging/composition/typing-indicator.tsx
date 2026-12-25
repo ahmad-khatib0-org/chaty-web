@@ -6,39 +6,31 @@ import { User } from 'chaty-client/models'
 import { Avatar } from '@/components/ui'
 import { useUsers } from '@/context'
 import { tr as trans } from '@/lib/client'
-import { ObjString } from '@/types/shared'
 import { useAppStore } from '@/state'
 
 interface Props {
-  /**
-   * Users who are typing
-   */
+  /** Users who are typing */
   users: (User | undefined)[]
 
-  /**
-   * Own user ID
-   */
+  /** Own user ID */
   ownId: string
-
-  tr: ObjString
 }
 
 /**
  * Display typing user information
  */
-export function TypingIndicator(props: Props) {
+export function TypingIndicator({ users: _users, ownId }: Props) {
+  const tr = useAppStore((state) => state.translations)
   const { languageSymbol } = useAppStore((state) => state.clientInfo)
 
-  /**
-   * Generate list of user IDs
-   */
+  /** Generate list of user IDs */
   const typingUsers = useMemo(() => {
     return (
-      props.users.filter(
-        (user) => typeof user !== 'undefined' && user.id !== props.ownId && user.relationship !== 'Blocked'
+      _users.filter(
+        (user) => typeof user !== 'undefined' && user.id !== ownId && user.relationship !== 'Blocked'
       ) as User[]
     ).sort((a, b) => a.id.toUpperCase().localeCompare(b.id.toUpperCase()))
-  }, [props.users, props.ownId])
+  }, [_users, ownId])
 
   const userIds = typingUsers.map((user) => user.id)
   const users = useUsers(userIds, true)

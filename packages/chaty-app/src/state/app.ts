@@ -4,6 +4,7 @@ import { devtools } from 'zustand/middleware'
 
 import { ClientEssentialInformation, ClientInformation, createDefaultClientInformation } from '@/types/client'
 import { ConnectionState } from 'chaty-client/events'
+import { ObjString } from '@/types/shared'
 
 interface AppState {
   clientInfo: ClientInformation & { email?: string }
@@ -14,6 +15,8 @@ interface AppState {
 
   clientConnState: ConnectionState
   setClientConnState: (state: ConnectionState) => void
+  translations: ObjString,
+  setTranslations: (tr: ObjString) => void,
 }
 
 const storeFn: StateCreator<AppState, [["zustand/devtools", never]]> = (set) => ({
@@ -34,6 +37,8 @@ const storeFn: StateCreator<AppState, [["zustand/devtools", never]]> = (set) => 
   clientConnState: ConnectionState.Disconnected,
   setClientConnState: (clientConnState) =>
     set({ clientConnState }, undefined, "app/setClientConnState"),
+  translations: {},
+  setTranslations: (translations) => set({ translations }, undefined, 'app/setTranslations')
 })
 
 export const useAppStore = create<AppState>()(devtools(storeFn, { name: 'App Store' }))

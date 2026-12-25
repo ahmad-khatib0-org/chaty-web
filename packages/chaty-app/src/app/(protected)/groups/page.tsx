@@ -3,11 +3,11 @@ import { Metadata } from 'next'
 import GroupsWrapper from '@/components/groups/groups-wrapper'
 import { Trans } from '@/lib/server'
 import { GROUPS_DESCRIPTION_MAX_LENGTH, GROUPS_NAME_MAX_LENGTH, GROUPS_NAME_MIN_LENGTH } from '@/lib/shared'
+import { TranslationsDispatcher } from '@/components/app'
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await Trans.getUserLang()
   const title = Trans.tr(lang, 'app.groups.title')
-
   return {
     title,
     description: Trans.tr(lang, 'app.groups.description'),
@@ -58,7 +58,7 @@ function getTranslations(lang: string) {
 
 type Props = {}
 
-async function Page({ }: Props) {
+async function Page({}: Props) {
   const lang = await Trans.getUserLang()
   const tr = getTranslations(lang)
 
@@ -66,6 +66,7 @@ async function Page({ }: Props) {
     <main>
       <section>
         <GroupsWrapper tr={tr} />
+        <TranslationsDispatcher tr={tr} />
       </section>
     </main>
   )

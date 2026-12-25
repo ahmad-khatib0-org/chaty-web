@@ -1,12 +1,7 @@
 import { Channel, ChannelAgeRestricted } from "."
-import { ObjString } from "@/types/shared"
 import { useChannelsStore } from "@/state"
 
-type Props = {
-  tr: ObjString
-}
-
-export function ChannelContainer({ tr }: Props) {
+export function ChannelContainer() {
   const channel = useChannelsStore((state) => state.currentChannel)
 
   if (!channel) return <div className="h-12 bg-(--primary-color)" />
@@ -15,16 +10,8 @@ export function ChannelContainer({ tr }: Props) {
     <ChannelAgeRestricted
       enabled={channel.mature}
       contentId={channel.id}
-      contentName={'#' + channel.id}
-      tr={{
-        confirmAge: tr.confirmAge,
-        enterChannel: tr.enterChannel,
-        back: tr.back,
-        matureChannel: tr.chanMarkedMature,
-        chanNotAvailable: tr.chanNotAvailable,
-        chanNotAvailableRegion: tr.chanNotAvailableRegion,
-      }}>
-      <Channel tr={tr} />
+      contentName={'#' + channel.id}         >
+      <Channel />
     </ChannelAgeRestricted>
   )
 }

@@ -6,45 +6,17 @@ import { User } from 'chaty-client/models'
 
 import { UserMention } from '@/components/markdown/plugins/mentions'
 import { RenderAnchor } from '@/components/markdown/plugins/anchors'
+import { useAppStore } from '@/state'
 
 interface Props {
   systemMessage: MessageSystemClass
   menuGenerator: (user?: User) => ReactNode
   isServer: boolean
-  tr: {
-    user_added: string
-    user_remove: string
-    user_left_group: string
-    user_left_server: string
-    user_kicked: string
-    user_banned: string
-    user_joined: string
-    channel_renamed: string
-    channel_description_changed: string
-    channel_icon_changed: string
-    channel_ownership_changed: string
-    message_pinned: string
-    message_unpinned: string
-    call_started: string
-    call_started_with_duration: string
-    call_duration: string
-  }
   params: { serverId?: string; channelId?: string }
 }
 
-// Helper to format relative time
-const formatRelativeTime = (finishedAt: Date, startedAt: Date): string => {
-  const diff = finishedAt.getTime() - startedAt.getTime()
-  const seconds = Math.floor(diff / 1000)
-  const minutes = Math.floor(seconds / 60)
-  const hours = Math.floor(minutes / 60)
-
-  if (hours > 0) return `${hours}h ${minutes % 60}m`
-  if (minutes > 0) return `${minutes}m ${seconds % 60}s`
-  return `${seconds}s`
-}
-
-export function SystemMessage({ systemMessage, isServer, tr, params }: Props) {
+export function SystemMessage({ systemMessage, isServer, params }: Props) {
+  const tr = useAppStore((state) => state.translations)
   // user_added
   if (systemMessage.userAdded) {
     return (
@@ -142,8 +114,9 @@ export function SystemMessage({ systemMessage, isServer, tr, params }: Props) {
 
   // message_pinned
   if (systemMessage.messagePinned) {
-    const href = `${location.origin}${params.serverId ? `/server/${params.serverId}` : ''
-      }/channel/${params.channelId}/${systemMessage.messagePinned.id}`
+    const href = `${location.origin}${
+      params.serverId ? `/server/${params.serverId}` : ''
+    }/channel/${params.channelId}/${systemMessage.messagePinned.id}`
     return (
       <div className='min-h-5 flex items-center'>
         <UserMention userId={systemMessage.messagePinned.by} /> {tr.message_pinned}{' '}
@@ -154,8 +127,9 @@ export function SystemMessage({ systemMessage, isServer, tr, params }: Props) {
 
   // message_unpinned
   if (systemMessage.messageUnpinned) {
-    const href = `${location.origin}${params.serverId ? `/server/${params.serverId}` : ''
-      }/channel/${params.channelId}/${systemMessage.messageUnpinned.id}`
+    const href = `${location.origin}${
+      params.serverId ? `/server/${params.serverId}` : ''
+    }/channel/${params.channelId}/${systemMessage.messageUnpinned.id}`
     return (
       <div className='min-h-5 flex items-center'>
         <UserMention userId={systemMessage.messageUnpinned.by} /> {tr.message_unpinned}{' '}

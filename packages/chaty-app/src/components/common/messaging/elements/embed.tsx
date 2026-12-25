@@ -5,17 +5,17 @@ import { ImageEmbed, MessageEmbed, TextEmbed, VideoEmbed, WebsiteEmbed } from 'c
 import { SizedContent } from '@/components/ui/sized-content'
 import { EmbedText } from '.'
 
-import { ObjString } from '@/types/shared'
+import { useAppStore } from '@/state'
 
 interface Props {
-  tr: ObjString
   embed: MessageEmbed
 }
 
 /**
  * Render a given embed
  */
-export function Embed({ embed, tr }: Props) {
+export function Embed({ embed }: Props) {
+  const tr = useAppStore((state) => state.translations)
   /**
    * Whether the embed is a GIF
    */
@@ -49,7 +49,7 @@ export function Embed({ embed, tr }: Props) {
           src={isGIF() ? imageData.url : imageData.proxiedURL}
           loading='lazy'
           className='cursor-pointer rounded-md object-contain w-full h-full'
-          onClick={() => { } /* TODO: open a model to view the image */}
+          onClick={() => {} /* TODO: open a model to view the image */}
           alt=''
         />
       </SizedContent>
@@ -80,7 +80,7 @@ export function Embed({ embed, tr }: Props) {
   }
 
   if (embed instanceof WebsiteEmbed || embed instanceof TextEmbed) {
-    return <EmbedText embed={embed} tr={tr} />
+    return <EmbedText embed={embed} />
   }
 
   return <div>{tr.couldntRender}</div>

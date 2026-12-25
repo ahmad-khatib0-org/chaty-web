@@ -7,14 +7,14 @@ import { RenderAnchor } from '@/components/markdown/plugins/anchors'
 import { Markdown } from '@/components/markdown'
 import { SpecialEmbed, Attachment } from '.'
 
-import { ObjString } from '@/types/shared'
+import { useAppStore } from '@/state'
 
 interface Props {
   embed: TextEmbed | WebsiteEmbed
-  tr: ObjString
 }
 
-export function EmbedText({ embed, tr }: Props) {
+export function EmbedText({ embed }: Props) {
+  const tr = useAppStore((state) => state.translations)
   const isWebsite = embed instanceof WebsiteEmbed
 
   return (
@@ -54,7 +54,7 @@ export function EmbedText({ embed, tr }: Props) {
           </div>
         )}
 
-        {embed instanceof TextEmbed && embed.media && <Attachment file={embed.media} tr={tr} />}
+        {embed instanceof TextEmbed && embed.media && <Attachment file={embed.media} />}
 
         {isWebsite && (
           <>

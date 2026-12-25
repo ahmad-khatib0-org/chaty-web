@@ -4,21 +4,14 @@ import { Message } from 'chaty-client/models'
 
 import { renderSimpleMarkdown } from '@/components/markdown'
 import { Avatar, ColouredText } from '@/components/ui'
-import { ObjString } from '@/types/shared'
+import { useAppStore } from '@/state'
 
 interface Props {
-  tr: ObjString
-  /**
-   * Message that was replied to
-   */
+  /** Message that was replied to */
   message?: Message
-  /**
-   * Whether it was mentioned
-   */
+  /** Whether it was mentioned */
   mention?: boolean
-  /**
-   * Whether to hide the left side reply indicator
-   */
+  /** Whether to hide the left side reply indicator */
   noDecorations?: boolean
 }
 
@@ -29,11 +22,12 @@ const renderReplyContent = (content: string) => {
   return renderSimpleMarkdown(content.replace(/\n/g, ' '))
 }
 
-export function MessageReply({ message, mention, noDecorations, tr }: Props) {
+export function MessageReply({ message, mention, noDecorations }: Props) {
+  const tr = useAppStore((state) => state.translations)
   if (!message) {
     return (
       <div
-        className={`flex items-center gap-2 flex-1 min-w-0 ${!noDecorations ? 'before:content-[""] before:block before:w-5.5 before:h-3 before:shrink-0 before:self-end before:rounded-tl-sm before:border-l-2 before:border-t-2 before:border-(--md-sys-color-outline-variant) before:mr-1.5 before:ml-7.5' : ''}`}>
+        className={`flex items-center gap-2 flex-1 min-w-0 ${!noDecorations ? 'before:content-[\"\"] before:block before:w-5.5 before:h-3 before:shrink-0 before:self-end before:rounded-tl-sm before:border-l-2 before:border-t-2 before:border-(--md-sys-color-outline-variant) before:mr-1.5 before:ml-7.5' : ''}`}>
         <p>{tr.msgCouldntLoad}</p>
       </div>
     )
@@ -42,7 +36,7 @@ export function MessageReply({ message, mention, noDecorations, tr }: Props) {
   if (message.author?.relationship === 'Blocked') {
     return (
       <div
-        className={`flex items-center gap-2 flex-1 min-w-0 ${!noDecorations ? 'before:content-[""] before:block before:w-5.5 before:h-3 before:shrink-0 before:self-end before:rounded-tl-sm before:border-l-2 before:border-t-2 before:border-(--md-sys-color-outline-variant) before:mr-1.5 before:ml-7.5' : ''}`}>
+        className={`flex items-center gap-2 flex-1 min-w-0 ${!noDecorations ? 'before:content-[\"\"] before:block before:w-5.5 before:h-3 before:shrink-0 before:self-end before:rounded-tl-sm before:border-l-2 before:border-t-2 before:border-(--md-sys-color-outline-variant) before:mr-1.5 before:ml-7.5' : ''}`}>
         <p>{tr.blockedUser}</p>
       </div>
     )
@@ -50,7 +44,7 @@ export function MessageReply({ message, mention, noDecorations, tr }: Props) {
 
   return (
     <div
-      className={`flex items-center gap-2 flex-1 min-w-0 text-(--md-sys-color-on-surface) [&_a:link]:no-underline ${!noDecorations ? 'before:content-[""] before:block before:w-5.5 before:h-3 before:shrink-0 before:self-end before:rounded-tl-sm before:border-l-2 before:border-t-2 before:border-(--md-sys-color-outline-variant) before:mr-1.5 before:ml-7.5' : ''}`}>
+      className={`flex items-center gap-2 flex-1 min-w-0 text-(--md-sys-color-on-surface) [&_a:link]:no-underline ${!noDecorations ? 'before:content-[\"\"] before:block before:w-5.5 before:h-3 before:shrink-0 before:self-end before:rounded-tl-sm before:border-l-2 before:border-t-2 before:border-(--md-sys-color-outline-variant) before:mr-1.5 before:ml-7.5' : ''}`}>
       <div className='flex items-center gap-2 cursor-pointer'>
         <Avatar src={message.avatarURL} size={14} />
         <div className='text-nowrap *:text-nowrap'>
